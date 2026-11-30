@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import CallToAction from '../components/CallToAction.astro';
 import Base from '../layouts/Base.astro';
 import { src } from '../lib/koati';
 import { field } from '../lib/content-manifest';
@@ -18,7 +19,7 @@ const { data } = page;
     <main>
         <h1 data-koati-src={src(page, 'heading')} data-koati-field={field(page, 'heading')}>{data.heading}</h1>
         <p class="lede" data-koati-src={src(page, 'lede')} data-koati-field={field(page, 'lede')}>{data.lede}</p>
-        {data.cta && <a class="cta" href={data.cta.href} data-koati-src={src(page, 'label')} data-koati-field={field(page, 'cta_label')}>{data.cta.label}</a>}
+        {data.cta && <CallToAction href={data.cta.href} source={src(page, 'label')} field={field(page, 'cta_label')} label={data.cta.label} />}
         <Content />
     </main>
 </Base>

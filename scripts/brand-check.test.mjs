@@ -131,6 +131,7 @@ test('frontmatter, with quotes and nesting', () => {
 test('a part the list does not name fails, and so does one that is not where the list says', () => {
     const parts = JSON.stringify({
         parts: [
+            { name: 'Button', file: 'src/components/CallToAction.astro', use: 'The page’s one button.' },
             { name: 'Hero', file: 'src/components/Hero.astro', use: 'The top of a page.' },
             { name: 'Band', file: 'src/components/Band.astro', use: 'At most one a page.' },
         ],

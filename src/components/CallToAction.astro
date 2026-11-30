@@ -1,0 +1,11 @@
+---
+interface Props {
+    href: string;
+    label: string;
+    field: string;
+    source?: string;
+}
+
+const { href, label, field, source } = Astro.props;
+---
+<a class="cta" id="primary-cta" href={href} data-koati-part="primary-cta" data-koati-src={source} data-koati-field={field}>{label}</a>

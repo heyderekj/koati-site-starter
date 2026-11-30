@@ -27,3 +27,9 @@ Then, on GitHub, protect `main` (Settings → Branches) so changes arrive as pul
 Every pull request runs `npm run brand-check`: it fails on a color, a typeface or words your brand in `brand/` rules out, and Koati shows what it found on the card.
 
 `npm install`, then `npm run dev` to work on it locally.
+
+## Run the editorial pilot on Vercel
+
+Set `KOATI_SANITY_PILOT=1`, `SANITY_PROJECT_ID`, and `SANITY_DATASET` in the Vercel project for production and previews. If the dataset is private, set `SANITY_READ_TOKEN` to a server-side viewer token. Connect that dataset in Koati's site settings and use Sanity Studio to publish a document with ID `koati-site-copy` in a collection with three string fields, `heading`, `lede`, and `ctaLabel`. Point the Koati snippet at the board's site as above.
+
+The two pilot pages are `/pilot` and `/pilot/contact`. Both use the same CTA component and read its published label at request time. A copy correction published in Sanity can appear on the current production build while a redesign is still open in a GitHub pull request. Open both pages in Koati so it can read where the CTA is used. The pilot sends only a fingerprint of the fields each page rendered in the `X-Koati-Content-Revision` response header. Koati can compare this with what was present when the preview went up for review.

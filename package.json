@@ -13,6 +13,7 @@
         "test": "node --test scripts/brand-check.test.mjs"
     },
     "dependencies": {
+        "@astrojs/vercel": "^11.0.22",
         "astro": "^7.3.3"
     },
     "devDependencies": {

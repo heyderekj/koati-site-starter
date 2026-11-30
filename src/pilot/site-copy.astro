@@ -1,0 +1,23 @@
+---
+import CallToAction from '../components/CallToAction.astro';
+import Base from '../layouts/Base.astro';
+import { readSiteCopy, revisionOf } from './content';
+
+export const prerender = false;
+
+const copy = await readSiteCopy();
+const home = Astro.url.pathname === '/pilot';
+const heading = home ? copy.heading : 'Talk to our team';
+const nextPage = home ? '/pilot/contact' : '/pilot';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Koati-Content-Revision', revisionOf(home ? [copy.heading, copy.lede, copy.ctaLabel] : [copy.ctaLabel]));
+---
+
+<Base title={heading} description={copy.lede}>
+    <main>
+        <h1 data-koati-field={home ? 'koati-site-copy.heading' : undefined}>{heading}</h1>
+        {home && <p class="lede" data-koati-field="koati-site-copy.lede">{copy.lede}</p>}
+        <CallToAction href={nextPage} label={copy.ctaLabel} field="koati-site-copy.ctaLabel" />
+    </main>
+</Base>

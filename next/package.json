@@ -1,0 +1,26 @@
+{
+    "name": "koati-site-starter-next",
+    "private": true,
+    "type": "module",
+    "description": "The site starter in Next.js: words as files, any host, changed by your own assistant inside your brand's rules.",
+    "license": "MIT",
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "npx serve out",
+        "deploy": "next build && wrangler deploy"
+    },
+    "dependencies": {
+        "gray-matter": "^4.0.3",
+        "marked": "^15.0.12",
+        "next": "^15.5.4",
+        "react": "^19.1.1",
+        "react-dom": "^19.1.1"
+    },
+    "devDependencies": {
+        "@types/node": "^22.18.6",
+        "@types/react": "^19.1.13",
+        "typescript": "^5.9.2",
+        "wrangler": "^4.42.0"
+    }
+}

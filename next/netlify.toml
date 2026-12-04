@@ -1,0 +1,5 @@
+# Netlify: build this folder and serve its static export.
+[build]
+    base = "next"
+    command = "npm run build"
+    publish = "out"

@@ -1,0 +1,6 @@
+{
+    // Cloudflare Workers: the static export as assets, nothing running on a request.
+    "name": "koati-site-starter-next",
+    "compatibility_date": "2026-11-01",
+    "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}

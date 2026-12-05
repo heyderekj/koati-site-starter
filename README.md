@@ -12,6 +12,8 @@ Each button copies this template into a new repository on your own GitHub and de
 
 Then, on GitHub, protect `main` (Settings → Branches) so changes arrive as pull requests a person merges.
 
+Rather use Next.js? The same starter in Next.js is in [`next/`](next/README.md), with its own Deploy buttons.
+
 ## Connect it to Koati
 
 1. On your board in Koati, open **Website**, add the site's address, and copy the `ws_…` it shows.

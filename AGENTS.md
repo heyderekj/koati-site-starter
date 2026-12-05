@@ -36,7 +36,7 @@ When somebody asks you to bring this site up to date with the starter, read `CHA
 
 ## Where things are
 
-- Words: `src/content/pages/*.md`, one file per page. The frontmatter holds the parts people point at — `heading`, `lede`, `cta`.
+- Words: `src/content/pages/*.md`, one file per page (in the Next.js version, `next/content/pages/*.md`, with the page at `next/app/[[...slug]]/page.tsx` and the words file at `next/app/.well-known/koati-content.json/route.ts`). The frontmatter holds the parts people point at — `heading`, `lede`, `cta`.
 - The page: `src/pages/[...slug].astro`. The layout and Koati's one line: `src/layouts/Base.astro`, `src/lib/koati.ts`.
 - The brand: `brand/DESIGN.md` (the map), `brand/tokens.json`, `brand/rules.json`, `brand/parts.json` (the parts), and the same values as CSS in `src/styles/tokens.css`.
 - The brand check: `scripts/brand-check.mjs` (`npm run brand-check`; `npm test` checks it), run on each pull request by `.github/workflows/brand-check.yml`.

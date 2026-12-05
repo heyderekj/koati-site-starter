@@ -2,6 +2,12 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-04 — The starter in Next.js
+
+- `next/`: the same site in Next.js (App Router, static export), for teams on Next.js. Words in `next/content/pages/*.md`, the page in `next/app/[[...slug]]/page.tsx` with `data-koati-field` and, on previews, `data-koati-src` on each part, and `/.well-known/koati-content.json` from `next/app/.well-known/koati-content.json/route.ts`, the same version 2 file the Astro site writes. Koati's one line comes from `NEXT_PUBLIC_KOATI_SITE`.
+- Deploys to Vercel (root directory `next`), Cloudflare Workers (`next/wrangler.jsonc`) and Netlify (base directory `next`, `next/netlify.toml`). See `next/README.md`.
+- An Astro site has nothing to bring in. `npm run brand-check` doesn't read `next/` yet.
+
 ## 2026-11-28 — The site's parts
 
 - `brand/parts.json`: the parts the pages are built from, each with its name, file and when to use it. The starter lists its four: Page, Main heading, Lede and Button. Koati reads the file from `main` with the repository connection and shows it on Brand as Parts, and `get_brand` and `get_handoff` carry it to the assistant. It's never served on the live site, which names fields and never files.

@@ -1,4 +1,5 @@
 ---
+import { Col, ContentWrap, Row, Section } from '@nocodesupplyco/mast-astro';
 import CallToAction from '../components/CallToAction.astro';
 import Base from '../layouts/Base.astro';
 import { readSiteCopy, revisionOf } from './content';
@@ -15,9 +16,15 @@ Astro.response.headers.set('X-Koati-Content-Revision', revisionOf(home ? [copy.h
 ---
 
 <Base title={heading} description={copy.lede}>
-    <main>
-        <h1 data-koati-field={home ? 'koati-site-copy.heading' : undefined}>{heading}</h1>
-        {home && <p class="lede" data-koati-field="koati-site-copy.lede">{copy.lede}</p>}
-        <CallToAction href={nextPage} label={copy.ctaLabel} field="koati-site-copy.ctaLabel" />
-    </main>
+    <Section tag="header">
+        <Row>
+            <Col size={8}>
+                <ContentWrap>
+                    <h1 data-koati-field={home ? 'koati-site-copy.heading' : undefined}>{heading}</h1>
+                    {home && <p class="paragraph-xl" data-koati-field="koati-site-copy.lede">{copy.lede}</p>}
+                    <CallToAction href={nextPage} label={copy.ctaLabel} field="koati-site-copy.ctaLabel" />
+                </ContentWrap>
+            </Col>
+        </Row>
+    </Section>
 </Base>

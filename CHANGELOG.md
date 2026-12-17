@@ -2,6 +2,25 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-17 — Built from Mast
+
+- `@nocodesupplyco/mast-astro` (0.1.2) in `dependencies`. `src/layouts/Base.astro` is Mast's `BaseLayout`, with Koati's one line in its head; `src/pages/[...slug].astro` and `src/pilot/site-copy.astro` are built from `Section`, `Row`, `Col` and `ContentWrap`, keeping `data-koati-src` and `data-koati-field`; `src/components/CallToAction.astro` is Mast's `Button` (the `.cta` class is gone; `#primary-cta` stays).
+- `src/styles/theme.css`: written by `npx @nocodesupplyco/mast-astro init`, then its colors and fonts pointed at `--ink`, `--paper`, `--accent` and `--font`, with shades as `color-mix()` of them. Light only. `--measure` is gone from `tokens.css`: Mast's columns set the width.
+- `brand/parts.json`: Mast's parts, named by their path in the package. `scripts/brand-check.mjs` counts a part as there when its file starts with a package in `package.json`, so the check still needs no install.
+- `.agents/skills/mast-build` and its link in `.claude/skills/`: Mast's guide for assistants, from `init`.
+- `AGENTS.md` § Mast, `brand/DESIGN.md`, `README.md`: where the theme is, and that the brand lives in `tokens.css`.
+- `next/` stays as it is: Mast for Astro is Astro's.
+- To bring it in: `npm i @nocodesupplyco/mast-astro`, `npx @nocodesupplyco/mast-astro init`, point `theme.css`'s colors and fonts at the brand's variables as this one does, rebuild the pages from Mast's parts keeping the `data-koati-*` marks, and take the parts, the brand check's change and § Mast from here. Keep this site's words and tokens.
+
+## 2026-12-17 — Outboard on the page
+
+- `astro.config.mjs`: `outboard()` from `@nocodesupplyco/outboard` (a dev dependency, 0.1.8) in `integrations`, beside the Sanity pilot's. It runs in `astro dev`: comments pinned to the page, copy edited in place, releases as branches. A static build has no server for it, so the live site ships without it, and visitors load nothing new.
+- `.gitignore`: `.outboard/`, where Outboard keeps its local secret.
+- `README.md` § Comment and edit on the page: setting it up (`npx @nocodesupplyco/outboard init`), and where to read about hosting it for the team.
+- `AGENTS.md` § Outboard: what `outboard/` holds, and that a comment there is not a card left for the assistant.
+- The Next.js starter in `next/` doesn't have it yet: Outboard needs Next.js 16, and `next/` is on 15.
+- To bring it in: `npm i -D @nocodesupplyco/outboard`, add `outboard()` to `integrations` in `astro.config.mjs`, `.outboard/` to `.gitignore`, and take § Outboard from `AGENTS.md`.
+
 ## 2026-12-04 — The starter in Next.js
 
 - `next/`: the same site in Next.js (App Router, static export), for teams on Next.js. Words in `next/content/pages/*.md`, the page in `next/app/[[...slug]]/page.tsx` with `data-koati-field` and, on previews, `data-koati-src` on each part, and `/.well-known/koati-content.json` from `next/app/.well-known/koati-content.json/route.ts`, the same version 2 file the Astro site writes. Koati's one line comes from `NEXT_PUBLIC_KOATI_SITE`.

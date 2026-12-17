@@ -146,3 +146,14 @@ test('a part the list does not name fails, and so does one that is not where the
     assert.deepEqual(whats(site({ 'brand/parts.json': null, 'src/components/PromoCard.astro': '<div />\n' })), [], 'A site that lists no parts is not held to a list.');
     assert.deepEqual(whats(site({ 'brand/parts.json': '{"note": "nothing"}' })), ['brand/parts.json:1 No list of parts']);
 });
+
+test('a part from a package the site depends on is there without installing it', () => {
+    const parts = JSON.stringify({
+        parts: [
+            { name: 'Button', file: 'src/components/CallToAction.astro', use: 'The page’s one button.' },
+            { name: 'Section', file: '@nocodesupplyco/mast-astro/components/Section.astro', use: 'Every band of a page.' },
+            { name: 'Slider', file: '@someone/sliders/Slider.astro', use: 'Not a package this site has.' },
+        ],
+    });
+    assert.deepEqual(whats(site({ 'brand/parts.json': parts })), ['brand/parts.json:1 Slider: @someone/sliders/Slider.astro']);
+});

@@ -1,9 +1,18 @@
 {
-    "note": "The parts this site's pages are built from: what each is, its file, and when to use it. Koati reads this file from the main branch and shows it on Brand. A new part goes here in the same pull request that makes it.",
+    "note": "The parts this site's pages are built from: what each is, its file, and when to use it. Most are Mast's (@nocodesupplyco/mast-astro), imported from the package and styled by src/styles/theme.css; a part this site makes itself lives in src/components/. Koati reads this file from the main branch and shows it on Brand. A new part goes here in the same pull request that makes it.",
     "parts": [
-        { "name": "Page", "file": "src/layouts/Base.astro", "use": "Every page sits in it: the brand's tokens, the measure, and Koati's one line. One layout for the whole site." },
-        { "name": "Main heading", "file": "src/pages/[...slug].astro", "use": "The page's one h1, from its heading. Says what the page is in a few words." },
-        { "name": "Lede", "file": "src/pages/[...slug].astro", "use": "The sentence or two under the heading, from its lede. Who it's for and what changes for them." },
-        { "name": "Button", "file": "src/components/CallToAction.astro", "use": "The .cta: the one thing on the page to press, on --accent. One per page. There is no second kind." }
+        { "name": "Page", "file": "src/layouts/Base.astro", "use": "Every page sits in it: Mast's page, the brand's tokens, Mast's theme pointed at them, and Koati's one line. One layout for the whole site." },
+        { "name": "Button", "file": "src/components/CallToAction.astro", "use": "The one thing on the page to press: Mast's button on --accent, with Koati's marks. One per page." },
+        { "name": "Section", "file": "@nocodesupplyco/mast-astro/components/Section.astro", "use": "Every band of a page, top to bottom. tag=\"header\" for the first one; theme=\"alt\" for a band that should stand apart." },
+        { "name": "Row and column", "file": "@nocodesupplyco/mast-astro/components/Col.astro", "use": "Row holds columns; Col size is out of 12. Words sit in 8 or fewer, so lines stay readable." },
+        { "name": "Content wrap", "file": "@nocodesupplyco/mast-astro/components/ContentWrap.astro", "use": "A heading, its words and a button, spaced as one block." },
+        { "name": "Card", "file": "@nocodesupplyco/mast-astro/components/Card.astro", "use": "One of several things side by side: a feature, a person, a plan. Words go in a CardBody." },
+        { "name": "Picture", "file": "@nocodesupplyco/mast-astro/components/Img.astro", "use": "Every picture, sized for the screen it's on, with words for people who can't see it." },
+        { "name": "Questions", "file": "@nocodesupplyco/mast-astro/components/Accordion.astro", "use": "Questions people ask, each opening to its answer." },
+        { "name": "Tabs", "file": "@nocodesupplyco/mast-astro/components/Tabs.astro", "use": "A few views of one thing, one shown at a time. Never to hide what everyone needs to read." },
+        { "name": "Divider", "file": "@nocodesupplyco/mast-astro/components/Divider.astro", "use": "A line between two parts of one section. Between sections, the space does it." },
+        { "name": "Features", "file": "@nocodesupplyco/mast-astro/components/recipes/Features.astro", "use": "A section of three or more things the company does, as cards." },
+        { "name": "Side by side", "file": "@nocodesupplyco/mast-astro/components/recipes/Split.astro", "use": "Words on one side, a picture on the other. Leave its action out: that button links nowhere yet." },
+        { "name": "Team", "file": "@nocodesupplyco/mast-astro/components/recipes/Team.astro", "use": "The people, each with a photo, name and role." }
     ]
 }

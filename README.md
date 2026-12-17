@@ -28,7 +28,9 @@ Rather use Next.js? The same starter in Next.js is in [`next/`](next/README.md),
 
 Every pull request runs `npm run brand-check`: it fails on a color, a typeface or words your brand in `brand/` rules out, and Koati shows what it found on the card.
 
-`npm install`, then `npm run dev` to work on it locally.
+The pages are built from [Mast](https://github.com/nocodesupplyco/mast-astro), a small set of sections, rows, columns and cards. Its theme (`src/styles/theme.css`) takes its colors and type from your brand, so the brand stays in one place.
+
+`npm install`, then `npm run dev` to work on it locally. It needs Node 22.12 or later.
 
 ## Comment and edit on the page
 

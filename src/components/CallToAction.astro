@@ -1,4 +1,6 @@
 ---
+import { Button } from '@nocodesupplyco/mast-astro';
+
 interface Props {
     href: string;
     label: string;
@@ -8,4 +10,4 @@ interface Props {
 
 const { href, label, field, source } = Astro.props;
 ---
-<a class="cta" id="primary-cta" href={href} data-koati-part="primary-cta" data-koati-src={source} data-koati-field={field}>{label}</a>
+<Button href={href} id="primary-cta" data-koati-part="primary-cta" data-koati-src={source} data-koati-field={field}>{label}</Button>

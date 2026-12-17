@@ -165,6 +165,19 @@ const said = (c) => `${c.name ?? c.role ?? 'a color'} (${String(c.hex).toLowerCa
 
 // ——— Reading files
 
+/** The packages package.json names, so a part can live in one (`@nocodesupplyco/mast-astro/components/Section.astro`) without installing it to check. */
+function dependencies(root) {
+    try {
+        const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+        return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
+    } catch {
+        return new Set();
+    }
+}
+
+/** Whether a part's file is in a package the site depends on: its name, then a path inside it. */
+const fromPackage = (file, packages) => [...packages].some((name) => file.startsWith(`${name}/`));
+
 function walk(dir, root, out = []) {
     if (!existsSync(dir)) return out;
     for (const name of readdirSync(dir)) {
@@ -486,8 +499,9 @@ export function checkRepository(root) {
         if (parts) {
             const before = problems.length;
             const listed = new Set(parts.map((p) => p.file.replace(/^\.\//, '')));
-            for (const p of parts.filter((p) => !existsSync(join(root, p.file)))) {
-                problems.push({ file: 'brand/parts.json', line: 1, what: `${p.name ?? 'A part'}: ${p.file}`, why: "That file isn't here. Fix its path, or take the part off the list." });
+            const packages = dependencies(root);
+            for (const p of parts.filter((p) => !existsSync(join(root, p.file)) && !fromPackage(p.file, packages))) {
+                problems.push({ file: 'brand/parts.json', line: 1, what: `${p.name ?? 'A part'}: ${p.file}`, why: "That file isn't here, and no package in package.json starts it. Fix its path, or take the part off the list." });
             }
             for (const file of walk(join(root, 'src/components'), root).filter((f) => PART.has(extname(f).toLowerCase()) && !listed.has(f))) {
                 problems.push({ file, line: 1, what: 'A part brand/parts.json doesn’t name', why: 'Build from a part on the list, or add this one to brand/parts.json with when to use it, so a person can say yes to it.' });

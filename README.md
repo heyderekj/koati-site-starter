@@ -30,6 +30,21 @@ Every pull request runs `npm run brand-check`: it fails on a color, a typeface o
 
 `npm install`, then `npm run dev` to work on it locally.
 
+## Comment and edit on the page
+
+[Outboard](https://github.com/nocodesupplyco/outboard) comes with the starter: a small toolbar on the site itself where your team pins a comment to the thing they mean, changes copy in place, and gathers changes into a release with its own preview. Everything it keeps is a file in `outboard/` and every change is a commit, so Koati sees it the way it sees any other change to the repository.
+
+It runs in `npm run dev` today. Set it up once, with the email you'll sign in with:
+
+```sh
+npx @nocodesupplyco/outboard init --email you@example.com --url http://localhost:4321
+npm run dev
+```
+
+Open `http://localhost:4321/outboard` and sign in; on your own machine the sign-in link shows on the page.
+
+The live site stays static, and a static build ships without Outboard, so visitors never load it. To have it on the live site for your team, host it on Cloudflare Workers with `npx @nocodesupplyco/outboard deploy cloudflare` (it needs an Astro adapter and the Workers Paid plan); see Outboard's guide, [Put it online](https://github.com/nocodesupplyco/outboard#put-it-online). Outboard is at 0.1 and still changing.
+
 ## Run the editorial pilot on Vercel
 
 Set `KOATI_SANITY_PILOT=1`, `SANITY_PROJECT_ID`, and `SANITY_DATASET` in the Vercel project for production and previews. If the dataset is private, set `SANITY_READ_TOKEN` to a server-side viewer token. Connect that dataset in Koati's site settings and use Sanity Studio to publish a document with ID `koati-site-copy` in a collection with three string fields, `heading`, `lede`, and `ctaLabel`. Point the Koati snippet at the board's site as above.

@@ -17,6 +17,7 @@
         "astro": "^7.3.3"
     },
     "devDependencies": {
+        "@nocodesupplyco/outboard": "^0.1.8",
         "wrangler": "^4.42.0"
     }
 }

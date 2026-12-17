@@ -1,10 +1,15 @@
 // @ts-check
 import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
+import outboard from '@nocodesupplyco/outboard/astro';
 
 /**
  * Static output, no adapter, so the same build runs on Cloudflare, Netlify
  * and Vercel. Nothing here needs to run on a request.
+ *
+ * Outboard (comments and editing on the page itself) runs in `astro dev`.
+ * A static build has no server for it, so the live site ships without it
+ * until someone hosts it for the team (README § Comment and edit on the page).
  */
 const pilot = process.env.KOATI_SANITY_PILOT === '1';
 
@@ -19,7 +24,7 @@ export default defineConfig({
                 }
             },
         },
-    }] : [],
+    }] : [outboard()],
     site: process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321',
     trailingSlash: 'never',
     build: { format: 'file' },

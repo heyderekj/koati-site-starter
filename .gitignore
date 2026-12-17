@@ -4,3 +4,5 @@ dist
 .env
 .wrangler
 .vercel
+# Outboard keeps its local secret here, never committed
+.outboard/

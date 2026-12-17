@@ -2,6 +2,15 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-17 — Outboard on the page
+
+- `astro.config.mjs`: `outboard()` from `@nocodesupplyco/outboard` (a dev dependency, 0.1.8) in `integrations`, beside the Sanity pilot's. It runs in `astro dev`: comments pinned to the page, copy edited in place, releases as branches. A static build has no server for it, so the live site ships without it, and visitors load nothing new.
+- `.gitignore`: `.outboard/`, where Outboard keeps its local secret.
+- `README.md` § Comment and edit on the page: setting it up (`npx @nocodesupplyco/outboard init`), and where to read about hosting it for the team.
+- `AGENTS.md` § Outboard: what `outboard/` holds, and that a comment there is not a card left for the assistant.
+- The Next.js starter in `next/` doesn't have it yet: Outboard needs Next.js 16, and `next/` is on 15.
+- To bring it in: `npm i -D @nocodesupplyco/outboard`, add `outboard()` to `integrations` in `astro.config.mjs`, `.outboard/` to `.gitignore`, and take § Outboard from `AGENTS.md`.
+
 ## 2026-12-04 — The starter in Next.js
 
 - `next/`: the same site in Next.js (App Router, static export), for teams on Next.js. Words in `next/content/pages/*.md`, the page in `next/app/[[...slug]]/page.tsx` with `data-koati-field` and, on previews, `data-koati-src` on each part, and `/.well-known/koati-content.json` from `next/app/.well-known/koati-content.json/route.ts`, the same version 2 file the Astro site writes. Koati's one line comes from `NEXT_PUBLIC_KOATI_SITE`.

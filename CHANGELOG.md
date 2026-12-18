@@ -2,6 +2,14 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-18 — A Koati tab on Outboard's toolbar
+
+- `outboard/mods/index.tsx`: a Koati tab in Outboard's toolbar (key K), with a count of what the team has open on this page. Its panel lists what's open (a row opens the card in Koati) and has one box to ask the team about the page, plus Point at a part, which turns on Koati's own picker. Two ⌘K entries come with it. It holds no token: it talks to Koati's line on the page through `window.koati`, so the person signs in to Koati there and every ask goes as them. Without Koati's line, the tab says so.
+- `esbuild` in `devDependencies`: Outboard builds `outboard/mods/` with it.
+- `scripts/outboard-mods.test.mjs` (in `npm test`): the tab builds the way Outboard builds it.
+- `README.md` § Comment and edit on the page and `AGENTS.md` § Outboard: the tab, and that `outboard/mods/` is the site's own code, unlike the rest of `outboard/`.
+- To bring it in: `npm i -D esbuild`, copy `outboard/mods/index.tsx` and the test, and take the two sections. It needs a Koati whose `window.koati` has `open()` (from 2026-12-18); with an older one the tab still sends asks and shows an empty list.
+
 ## 2026-12-17 — Built from Mast
 
 - `@nocodesupplyco/mast-astro` (0.1.2) in `dependencies`. `src/layouts/Base.astro` is Mast's `BaseLayout`, with Koati's one line in its head; `src/pages/[...slug].astro` and `src/pilot/site-copy.astro` are built from `Section`, `Row`, `Col` and `ContentWrap`, keeping `data-koati-src` and `data-koati-field`; `src/components/CallToAction.astro` is Mast's `Button` (the `.cta` class is gone; `#primary-cta` stays).

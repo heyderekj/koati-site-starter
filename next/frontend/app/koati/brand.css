@@ -1,0 +1,23 @@
+/*
+ * Mast's theme, pointed at the brand's tokens (tokens.css beside this file,
+ * the same values as brand/tokens.json at the repository's root). Loaded
+ * after Mast's globals.css, so these win; write no color or font here.
+ * When the brand changes, tokens.css changes and this file doesn't.
+ * Dark mode keeps Mast's own greys, with the brand's accent.
+ */
+@import './tokens.css';
+
+:root {
+  --theme-background: var(--paper);
+  --theme-foreground: var(--ink);
+  --theme-card-background: var(--paper);
+  --theme-card-foreground: var(--ink);
+  --theme-footer-background: var(--paper);
+  --theme-accent: var(--accent);
+  --theme-accent-dark: color-mix(in oklab, var(--accent), black 25%);
+  --color-brand: var(--accent);
+  --color-brand-dark: color-mix(in oklab, var(--accent), black 25%);
+  --color-black: var(--ink);
+  --font-sans: var(--font);
+  --font-display: var(--font);
+}

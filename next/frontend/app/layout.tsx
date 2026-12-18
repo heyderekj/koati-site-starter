@@ -1,4 +1,5 @@
 import './globals.css'
+import './koati/brand.css'
 
 import {SpeedInsights} from '@vercel/speed-insights/next'
 import type {Metadata} from 'next'
@@ -17,6 +18,7 @@ import {sanityFetch, SanityLive} from '@/sanity/lib/live'
 import {settingsQuery, navigationQuery, footerQuery} from '@/sanity/lib/queries'
 import {resolveOpenGraphImage} from '@/sanity/lib/utils'
 import {handleError} from './client-utils'
+import KoatiLine from './koati/KoatiLine'
 
 /**
  * General Sans font - Mast design system primary font
@@ -225,6 +227,9 @@ export default async function RootLayout({children}: {children: React.ReactNode}
         </OverlayHoverProvider>
         <FooterNew data={footer} siteTitle={siteTitle} />
         <SpeedInsights />
+        {/* Koati's one line, and Outboard's loader (under 1 KB; its toolbar loads only for people signed in). */}
+        <KoatiLine />
+        <script src="/outboard/loader.js" defer />
       </body>
     </html>
   )

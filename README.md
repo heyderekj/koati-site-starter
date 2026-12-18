@@ -12,7 +12,7 @@ Each button copies this template into a new repository on your own GitHub and de
 
 Then, on GitHub, protect `main` (Settings → Branches) so changes arrive as pull requests a person merges.
 
-Rather use Next.js? The same starter in Next.js is in [`next/`](next/README.md), with its own Deploy buttons.
+Rather have a CMS? The starter in Next.js is in [`next/`](next/KOATI.md): [Mast for Sanity](https://github.com/nocodesupplyco/mast-sanity), with the words in Sanity, Koati's line, your brand's tokens and Outboard.
 
 ## Connect it to Koati
 

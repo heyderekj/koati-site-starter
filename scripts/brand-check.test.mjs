@@ -104,6 +104,11 @@ test('tokens.css has to say what tokens.json says', () => {
     assert.deepEqual(whats(result), ['src/styles/tokens.css:3 --paper: #ffffff', 'src/styles/tokens.css:1 --accent isn\'t in src/styles/tokens.css', 'src/styles/tokens.css:4 --font: Georgia, serif']);
 });
 
+test('the Next.js version’s tokens.css has to say it too', () => {
+    const result = site({ 'next/frontend/app/koati/tokens.css': ':root {\n    --ink: #16201b;\n    --paper: #faf8f3;\n    --accent: #000000;\n    --font: system-ui, sans-serif;\n}\n' });
+    assert.deepEqual(whats(result), ['next/frontend/app/koati/tokens.css:4 --accent: #000000']);
+});
+
 test('words are judged the way Koati judges them', () => {
     const never = { kind: 'never', words: ['synergy', 'e-cargo solution'] };
     assert.equal(breaks([never], 'Real Synergy here').length, 1);

@@ -2,6 +2,12 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-18 — Comments don't rebuild the site
+
+- `netlify.toml`: `ignore` skips a build when a commit only touches `outboard/`. Outboard online commits each comment to `main`, and without it every comment rebuilt the live site. This is the line Outboard's `doctor` gives from 0.1.9.
+- `README.md` § Comment and edit on the page: the same for Vercel (Ignored Build Step) and Cloudflare Workers Builds (watch paths).
+- To bring it in: take the `ignore` line, or your host's setting from the README.
+
 ## 2026-12-18 — A Koati tab on Outboard's toolbar
 
 - `outboard/mods/index.tsx`: a Koati tab in Outboard's toolbar (key K), with a count of what the team has open on this page. Its panel lists what's open (a row opens the card in Koati) and has one box to ask the team about the page, plus Point at a part, which turns on Koati's own picker. Two ⌘K entries come with it. It holds no token: it talks to Koati's line on the page through `window.koati`, so the person signs in to Koati there and every ask goes as them. Without Koati's line, the tab says so.

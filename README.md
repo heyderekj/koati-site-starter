@@ -45,6 +45,8 @@ npm run dev
 
 Open `http://localhost:4321/outboard` and sign in; on your own machine the sign-in link shows on the page.
 
+When Outboard is online for the team, each comment is a commit to `main`. So a comment doesn't rebuild the live site, skip builds where only `outboard/` changed: `netlify.toml` already does; on Vercel set the project's Ignored Build Step to `! git diff --name-only HEAD^ HEAD | grep -qv '^outboard/'`; on Cloudflare Workers Builds, add `outboard/*` to the build watch paths' exclude list. `npx @nocodesupplyco/outboard doctor` checks it (from Outboard 0.1.9).
+
 Outboard's toolbar has a Koati tab (press K, or find it under ⋯). It shows what your team has open on this page in Koati, and has one box to ask them about the page. It uses Koati's own sign-in on the page and holds no keys; the tab is `outboard/mods/index.tsx`, built by Outboard with `esbuild`.
 
 The live site stays static, and a static build ships without Outboard, so visitors never load it. To have it on the live site for your team, host it on Cloudflare Workers with `npx @nocodesupplyco/outboard deploy cloudflare` (it needs an Astro adapter and the Workers Paid plan); see Outboard's guide, [Put it online](https://github.com/nocodesupplyco/outboard#put-it-online). Outboard is at 0.1 and still changing.

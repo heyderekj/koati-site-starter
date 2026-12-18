@@ -10,7 +10,7 @@
         "preview": "astro preview",
         "deploy": "astro build && wrangler deploy",
         "brand-check": "node scripts/brand-check.mjs",
-        "test": "node --test scripts/brand-check.test.mjs"
+        "test": "node --test scripts/brand-check.test.mjs scripts/outboard-mods.test.mjs"
     },
     "dependencies": {
         "@astrojs/vercel": "^11.0.22",
@@ -19,6 +19,7 @@
     },
     "devDependencies": {
         "@nocodesupplyco/outboard": "^0.1.8",
+        "esbuild": "^0.28.2",
         "wrangler": "^4.42.0"
     }
 }

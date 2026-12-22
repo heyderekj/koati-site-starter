@@ -2,6 +2,16 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-18 — The Next.js version is Mast for Sanity
+
+- `next/` is now [Mast for Sanity](https://github.com/nocodesupplyco/mast-sanity) (Sanity Studio in `next/studio/`, Next.js 16 in `next/frontend/`), brought in as a git subtree so its updates merge with `git subtree pull`. A page's words live in Sanity, where Koati reads and writes them through its Sanity connection. The plain Next.js 15 site with words as files is gone, and so is its `/.well-known/koati-content.json`.
+- `next/frontend/app/koati/`: Koati's one line (`NEXT_PUBLIC_KOATI_SITE`), the brand's `tokens.css`, and `brand.css` pointing Mast's theme colors and font at them.
+- Outboard on the Next.js version: `@nocodesupplyco/outboard` in `next/frontend`, `withOutboard` in `next.config.ts`, its route at `app/outboard/[[...path]]`, `proxy.ts`, its loader in the layout, and the Koati tab in `next/frontend/outboard/mods/`.
+- `next/frontend/next.config.ts`: Turbopack's root is found from where the app sits, instead of one machine's path.
+- `scripts/brand-check.mjs` checks the Next.js version's `tokens.css` too, and `npm test` checks that both Koati tabs are the same.
+- `next/KOATI.md`, `README.md` and `AGENTS.md` § The Next.js version: what's where, connecting Sanity in Koati, and bringing in Mast for Sanity's updates.
+- To bring it in: a site made from the old `next/` keeps it. A new Next.js site starts from this one.
+
 ## 2026-12-18 — Comments don't rebuild the site
 
 - `netlify.toml`: `ignore` skips a build when a commit only touches `outboard/`. Outboard online commits each comment to `main`, and without it every comment rebuilt the live site. This is the line Outboard's `doctor` gives from 0.1.9.

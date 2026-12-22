@@ -54,13 +54,21 @@ Sites made from this starter can carry [Outboard](https://github.com/nocodesuppl
 
 ## Where things are
 
-- Words: `src/content/pages/*.md`, one file per page (in the Next.js version, `next/content/pages/*.md`, with the page at `next/app/[[...slug]]/page.tsx` and the words file at `next/app/.well-known/koati-content.json/route.ts`). The frontmatter holds the parts people point at — `heading`, `lede`, `cta`.
+- Words: `src/content/pages/*.md`, one file per page. The frontmatter holds the parts people point at — `heading`, `lede`, `cta`. (The Next.js version keeps its words in Sanity: see § The Next.js version.)
 - The page: `src/pages/[...slug].astro`, built from Mast's parts. The layout and Koati's one line: `src/layouts/Base.astro`, `src/lib/koati.ts`.
 - The brand: `brand/DESIGN.md` (the map), `brand/tokens.json`, `brand/rules.json`, `brand/parts.json` (the parts), and the same values as CSS in `src/styles/tokens.css`. Mast's theme, pointed at them: `src/styles/theme.css`.
 - The brand check: `scripts/brand-check.mjs` (`npm run brand-check`; `npm test` checks it), run on each pull request by `.github/workflows/brand-check.yml`.
 - `data-koati-src="file:line"` on an element says where its words live. Keep it on anything you add that people will want to point at.
 - `data-koati-field="<page>.<field>"` beside it says which page and field the part shows (`index.heading`, `index.lede`, `index.cta_label`), so Koati can name the part and find its words. Unlike `data-koati-src` it's on production too: it names a field, never a file. Add both to anything new people will point at.
 - `/.well-known/koati-content.json` is built from `src/content/pages/*.md` (`src/pages/.well-known/koati-content.json.ts`, fields in `src/lib/content-manifest.ts`). It's how Koati reads the site's words and, for a field with a `source`, opens a pull request on a `koati/` branch when somebody changes the words in Koati and a person approves. A new field people will edit: add it to `FIELDS`, with its frontmatter `key` when it's a top-level key on one line.
+
+## The Next.js version
+
+`next/` is [Mast for Sanity](https://github.com/nocodesupplyco/mast-sanity): a Sanity Studio (`next/studio/`) and a Next.js site (`next/frontend/`). `next/KOATI.md` says what the starter adds to it.
+
+- A page's words live in Sanity, in its page builder. Koati reads and writes them there itself once a person approves, so don't change words in Sanity from a card unless it asks you to. A card for the Next.js site is about its code.
+- The brand: `next/frontend/app/koati/tokens.css` carries the same values as `brand/tokens.json`; write it with the others. `brand.css` beside it points Mast's theme at those tokens: write no color or font in it, or in Mast's `globals.css`.
+- Keep Koati's and Outboard's lines in `next/frontend/app/layout.tsx` and `next/frontend/next.config.ts`, and change other files of Mast for Sanity only when a card asks: its updates come in with `git subtree pull` (`next/KOATI.md`). The Koati tab is in `next/frontend/outboard/mods/index.tsx` too; change both copies together.
 
 ## Tools to connect
 

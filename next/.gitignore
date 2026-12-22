@@ -1,4 +1,37 @@
-node_modules
-.next
-out
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files
+.env
+.env.*
+
+# Local, machine-specific Claude Code instructions
+CLAUDE.local.md
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
 next-env.d.ts
+
+# VS Code
+.vscode
+# Third-party Mast framework reference material (commercial product — not redistributable under MIT)
+reference/
+docs/setup-audit-handoff.md

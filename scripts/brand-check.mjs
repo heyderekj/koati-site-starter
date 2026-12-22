@@ -19,7 +19,8 @@
  * Lines at a width, and rules for one element picked on the site, need the
  * page in a browser: Koati checks those on the live page, as it always has.
  * And whatever the rules say, `src/styles/tokens.css` has to carry the same
- * values as `brand/tokens.json`.
+ * values as `brand/tokens.json`, and so does the Next.js version's copy in
+ * `next/frontend/app/koati/tokens.css`.
  *
  * The word rules read words the way Koati does (`App\Support\BrandRules` in
  * Koati): spaces run together, characters counted one by one, a never-word
@@ -44,6 +45,8 @@ export const FIELDS = {
 const CODE = new Set(['.astro', '.css', '.scss', '.sass', '.less', '.html', '.svg', '.vue', '.svelte', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.md', '.mdx']);
 const STYLESHEET = new Set(['.css', '.scss', '.sass', '.less']);
 const TOKENS_CSS = 'src/styles/tokens.css';
+/** The Next.js version (Mast for Sanity) keeps the same tokens beside its theme. */
+const NEXT_TOKENS_CSS = 'next/frontend/app/koati/tokens.css';
 
 /** What a part can be written as: a component in `src/components/`. */
 const PART = new Set(['.astro', '.tsx', '.jsx', '.vue', '.svelte']);
@@ -382,9 +385,13 @@ export function checkRepository(root) {
     const wordRules = rules.filter((r) => ['never', 'max_chars', 'no_exclamation'].includes(r.kind) && (r.reach ?? 'all') !== 'element');
     const live = rules.filter((r) => r.kind === 'max_lines' || ((r.reach ?? 'all') === 'element' && !['kit_colours', 'kit_type'].includes(r.kind))).length;
 
-    // tokens.css carries the same values as tokens.json, whatever the rules.
-    const cssPath = join(root, TOKENS_CSS);
-    if (existsSync(cssPath)) {
+    // tokens.css carries the same values as tokens.json, whatever the rules; so does the Next.js version's copy, when it's here.
+    for (const file of [TOKENS_CSS, NEXT_TOKENS_CSS]) {
+        const cssPath = join(root, file);
+        if (!existsSync(cssPath)) {
+            if (file === TOKENS_CSS) problems.push({ file, line: 1, what: `${file} isn't here`, why: 'Every color and font on the site comes from it (brand/DESIGN.md).' });
+            continue;
+        }
         const css = readFileSync(cssPath, 'utf8');
         const line = liner(css);
         const before = problems.length;
@@ -393,17 +400,15 @@ export function checkRepository(root) {
             const m = css.match(new RegExp(`${escape(t.token)}\\s*:\\s*([^;]+);`));
             const want = t.hex ?? t.family;
             if (!m) {
-                problems.push({ file: TOKENS_CSS, line: 1, what: `${t.token} isn't in ${TOKENS_CSS}`, why: `brand/tokens.json has it as ${want}. Write both from get_brand.` });
+                problems.push({ file, line: 1, what: `${t.token} isn't in ${file}`, why: `brand/tokens.json has it as ${want}. Write both from get_brand.` });
                 continue;
             }
             const same = t.hex ? String(rgbOf(m[1]) ?? '') === String(rgbOf(String(t.hex)) ?? 'x') : families(m[1]).join(',') === families(String(t.family)).join(',');
             if (!same) {
-                problems.push({ file: TOKENS_CSS, line: line(m.index), what: `${t.token}: ${m[1].trim()}`, why: `brand/tokens.json says ${want}. The two are written together from get_brand.` });
+                problems.push({ file, line: line(m.index), what: `${t.token}: ${m[1].trim()}`, why: `brand/tokens.json says ${want}. The two are written together from get_brand.` });
             }
         }
-        if (problems.length === before) passed.push(`${TOKENS_CSS} carries the same values as brand/tokens.json`);
-    } else {
-        problems.push({ file: TOKENS_CSS, line: 1, what: `${TOKENS_CSS} isn't here`, why: 'Every color and font on the site comes from it (brand/DESIGN.md).' });
+        if (problems.length === before) passed.push(`${file} carries the same values as brand/tokens.json`);
     }
 
     const files = walk(join(root, 'src'), root).filter((f) => f !== TOKENS_CSS);

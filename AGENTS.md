@@ -24,7 +24,7 @@ Until the site carries the company's brand, those files hold the starter's. On y
 
 Leave out anything under `pending`. Nobody has approved it yet. Say in the pull request what you mapped to what.
 
-Before you make something new, look in `brand/parts.json`: build from the part that fits. When none does, make it in `src/components/` and add it to the list in the same pull request, with when to use it, and say so in `hand_back`. Koati reads the list from `main` and shows it on Brand; `get_handoff`'s `brand.parts` carries it too.
+Before you make something new, look in `brand/parts.json`: build from the part that fits. When none does, make it in `src/components/` and add it to the list in the same pull request, with when to use it, and say so in `hand_back`. Koati reads the list from `main` and shows it in Site, under Parts; `get_handoff`'s `brand.parts` carries it too.
 
 `npm run brand-check` checks the site against them: only the kit's colors and type when the rules ask for it, the word rules on `src/content/pages/`, and `tokens.css` against `tokens.json`. Lines at a width and rules for one element are checked by Koati on the live page.
 

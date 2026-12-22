@@ -1,5 +1,5 @@
 {
-    "note": "The parts this site's pages are built from: what each is, its file, and when to use it. Most are Mast's (@nocodesupplyco/mast-astro), imported from the package and styled by src/styles/theme.css; a part this site makes itself lives in src/components/. Koati reads this file from the main branch and shows it on Brand. A new part goes here in the same pull request that makes it.",
+    "note": "The parts this site's pages are built from: what each is, its file, and when to use it. Most are Mast's (@nocodesupplyco/mast-astro), imported from the package and styled by src/styles/theme.css; a part this site makes itself lives in src/components/. Koati reads this file from the main branch and shows it in Site, under Parts. A new part goes here in the same pull request that makes it.",
     "parts": [
         { "name": "Page", "file": "src/layouts/Base.astro", "use": "Every page sits in it: Mast's page, the brand's tokens, Mast's theme pointed at them, and Koati's one line. One layout for the whole site." },
         { "name": "Button", "file": "src/components/CallToAction.astro", "use": "The one thing on the page to press: Mast's button on --accent, with Koati's marks. One per page." },

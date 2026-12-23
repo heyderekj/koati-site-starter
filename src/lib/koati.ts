@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
  * can't change the site. Set PUBLIC_KOATI_SITE to the `ws_…` your board's
  * Website tab shows, and PUBLIC_KOATI_URL if your Koati isn't koati.app.
  */
-const env = (name: string) => (process.env[name] ?? import.meta.env[name] ?? '').toString().trim();
+export const env = (name: string) => (process.env[name] ?? import.meta.env[name] ?? '').toString().trim();
 
 const site = env('PUBLIC_KOATI_SITE');
 const app = env('PUBLIC_KOATI_URL') || 'https://koati.app';

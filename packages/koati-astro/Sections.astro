@@ -1,0 +1,49 @@
+---
+/**
+ * A page's sections, in order, each drawn by the part it's named after.
+ *
+ * Comments around them say which is which, so Koati can find a section on
+ * the page without an element of ours in the site's markup to upset a layout.
+ */
+import { parts } from 'virtual:koati-astro/parts';
+import Marked from './Marked.astro';
+import { wrap, written } from './marks.mjs';
+
+interface Props {
+    /** The sections: `_type` or `part` names the part, `_key` or `key` the section, the rest is what the part takes. */
+    of?: Record<string, unknown>[];
+    /** What Koati saves to: the page's document id in Sanity, or its file. */
+    page?: string;
+    /** The field the sections are in. */
+    list?: string;
+}
+
+const { of = [], page = '', list = 'sections' } = Astro.props;
+// An address is easier to read with its slashes.
+const place = page.split('/').map(written).join('/');
+const note = (words: string) => `<!--${words}-->`;
+
+const sections = of.flatMap((section, i) => {
+    // One without a key is its place in the list, hidden ones counted.
+    const { _type, _key, part = _type, key = _key ?? i, hidden, ...values } = section;
+    if (hidden === true) return [];
+    const found = parts[String(part)];
+    if (!found) console.warn(`[koati-astro] No section called “${part}” (${page}). It’s left out of the page.`);
+
+    return found ? [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }] : [];
+});
+---
+
+<Fragment set:html={note(`koati:sections ${place} ${written(list)}`)} />{
+    sections.map(({ Part, name, values, wrapped, copy, words, open }) => (
+        <>
+            <Fragment set:html={note(open)} />
+            <Marked {words} {name}>
+                <Part slot="plain" {...values} />
+                <Part slot="wrapped" {...wrapped} />
+                <Part slot="copy" {...copy} />
+            </Marked>
+            <Fragment set:html={note('/koati:section')} />
+        </>
+    ))
+}<Fragment set:html={note('/koati:sections')} />

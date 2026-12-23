@@ -1,5 +1,6 @@
 // The Koati tab and look in outboard/mods/ build the way Outboard builds it in `astro dev`.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -16,4 +17,23 @@ test('the Koati tab and look build', async () => {
     // Koati's look carries its own font, and the toolbar credits Outboard in Settings.
     assert.match(code, /Figtree/);
     assert.match(code, /Powered by Outboard/);
+});
+
+/*
+ * Outboard's class names may change between versions (its THEMES.md says so).
+ * A rename wouldn't break the build, only drop part of the look without a
+ * word, so an update that renames one fails here and names it.
+ */
+test('Outboard still has every name Koati’s look styles', () => {
+    const css = readFileSync(`${mods}/themes/koati/theme.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const names = new Set(css.match(/(?<=\.)[a-z][\w-]*|--[a-z][\w-]*/g));
+    const dist = fileURLToPath(new URL('../node_modules/@nocodesupplyco/outboard/dist/', import.meta.url));
+    const overlay = readdirSync(dist)
+        .filter((file) => /^overlay.*\.js$/.test(file))
+        .map((file) => readFileSync(dist + file, 'utf8'))
+        .join('\n');
+    // A class in a stylesheet follows a space or punctuation; `thing.state` in the code follows a name.
+    const missing = [...names].filter((name) => !new RegExp(name.startsWith('--') ? `${name}(?![\\w-])` : `(?<![\\w$)\\].?])\\.${name}(?![\\w-])`).test(overlay));
+    assert.ok(names.size > 20, 'found no names to check in theme.css');
+    assert.deepEqual(missing, [], 'Outboard renamed these: update outboard/mods/themes/koati/theme.css');
 });

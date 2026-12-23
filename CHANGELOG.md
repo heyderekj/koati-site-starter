@@ -6,7 +6,8 @@ What changed in the starter, newest first. A site made from it brings these in t
 
 - `outboard/mods/themes/koati/`: a theme for Outboard's toolbar in Koati's look (Figtree, white panels, near-black buttons, a release's color as its dot only). The font is in the folder with its license.
 - `outboard/mods/index.tsx`: registers the theme, draws Koati's mark on the tab, and adds About this toolbar to Settings, which says "Powered by Outboard" and links to it.
-- `scripts/outboard-mods.test.mjs`: checks that both are in the build.
+- `scripts/outboard-mods.test.mjs`: checks that both are in the build, and that Outboard still has every class and variable the look styles.
+- `package.json`: Outboard is pinned to an exact version, so it only changes when somebody updates it, and `npm test` says if the look needs a change.
 - `README.md` § Comment and edit on the page: the lines for `outboard/outboard.json` that turn it on, and where Outboard's name still shows.
 - To bring it in: copy `outboard/mods/`, keeping any mods of your own, then add `theme` and `ui.tabs` to `outboard/outboard.json` as the README shows.
 

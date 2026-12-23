@@ -58,6 +58,8 @@ The toolbar also has Koati's look: Figtree, white panels and near-black buttons,
 
 Outboard's name then shows in the toolbar's Settings, as "Powered by Outboard". It's also on Outboard's sign-in page, in some of its messages and in the `/outboard` address, which a theme can't change. The Koati tab doesn't show on a phone yet.
 
+Koati's look and tab are this site's own files, so updating Outboard doesn't touch them. Outboard is pinned to an exact version in `package.json`: to update, run `npm i -D -E @nocodesupplyco/outboard@latest`, then `npm test`, which fails and says what to change if the new version renamed something the look depends on.
+
 The live site stays static, and a static build ships without Outboard, so visitors never load it. To have it on the live site for your team, host it on Cloudflare Workers with `npx @nocodesupplyco/outboard deploy cloudflare` (it needs an Astro adapter and the Workers Paid plan); see Outboard's guide, [Put it online](https://github.com/nocodesupplyco/outboard#put-it-online). Outboard is at 0.1 and still changing.
 
 ## Run the editorial pilot on Vercel

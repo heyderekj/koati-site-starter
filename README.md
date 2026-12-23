@@ -47,7 +47,18 @@ Open `http://localhost:4321/outboard` and sign in; on your own machine the sign-
 
 When Outboard is online for the team, each comment is a commit to `main`. So a comment doesn't rebuild the live site, skip builds where only `outboard/` changed: `netlify.toml` already does; on Vercel set the project's Ignored Build Step to `! git diff --name-only HEAD^ HEAD | grep -qv '^outboard/'`; on Cloudflare Workers Builds, add `outboard/*` to the build watch paths' exclude list. `npx @nocodesupplyco/outboard doctor` checks it (from Outboard 0.1.9).
 
-Outboard's toolbar has a Koati tab (press K, or find it under ⋯). It shows what your team has open on this page in Koati, and has one box to ask them about the page. It uses Koati's own sign-in on the page and holds no keys; the tab is `outboard/mods/index.tsx`, built by Outboard with `esbuild`.
+Outboard's toolbar has a Koati tab (press K). It shows what your team has open on this page in Koati, and has one box to ask them about the page. It uses Koati's own sign-in on the page and holds no keys; the tab is `outboard/mods/index.tsx`, built by Outboard with `esbuild`.
+
+The toolbar also has Koati's look: Figtree, white panels and near-black buttons, in `outboard/mods/themes/koati/`. After `init`, turn it on for everyone and put the Koati tab on the bar by adding this to `outboard/outboard.json`:
+
+```json
+"theme": { "name": "koati" },
+"ui": { "tabs": ["chat", "content", "inbox", "koati", "settings"] }
+```
+
+The toolbar is [Outboard](https://github.com/nocodesupplyco/outboard), made by Corey Moen at No-Code Supply Co. Its name still shows on its sign-in page, in some of its messages and in the `/outboard` address, which a theme can't change. The Koati tab doesn't show on a phone yet.
+
+Koati's look and tab are this site's own files, so updating Outboard doesn't touch them. Outboard is pinned to an exact version in `package.json`: to update, run `npm i -D -E @nocodesupplyco/outboard@latest`, then `npm test`, which fails and says what to change if the new version renamed something the look depends on.
 
 The live site stays static, and a static build ships without Outboard, so visitors never load it. To have it on the live site for your team, host it on Cloudflare Workers with `npx @nocodesupplyco/outboard deploy cloudflare` (it needs an Astro adapter and the Workers Paid plan); see Outboard's guide, [Put it online](https://github.com/nocodesupplyco/outboard#put-it-online). Outboard is at 0.1 and still changing.
 

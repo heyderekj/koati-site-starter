@@ -2,6 +2,15 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-22 — Koati's look on the toolbar
+
+- `outboard/mods/themes/koati/`: a theme for Outboard's toolbar in Koati's look (Figtree, white panels, near-black buttons, a release's color as its dot only). The font is in the folder with its license.
+- `outboard/mods/index.tsx`: registers the theme and draws Koati's mark on the tab. The credit to Outboard and Corey Moen is in the code, not on the page.
+- `scripts/outboard-mods.test.mjs`: checks that both are in the build, and that Outboard still has every class and variable the look styles.
+- `package.json`: Outboard is pinned to an exact version, so it only changes when somebody updates it, and `npm test` says if the look needs a change.
+- `README.md` § Comment and edit on the page: the lines for `outboard/outboard.json` that turn it on, and where Outboard's name still shows.
+- To bring it in: copy `outboard/mods/`, keeping any mods of your own, then add `theme` and `ui.tabs` to `outboard/outboard.json` as the README shows.
+
 ## 2026-12-18 — Comments don't rebuild the site
 
 - `netlify.toml`: `ignore` skips a build when a commit only touches `outboard/`. Outboard online commits each comment to `main`, and without it every comment rebuilt the live site. This is the line Outboard's `doctor` gives from 0.1.9.

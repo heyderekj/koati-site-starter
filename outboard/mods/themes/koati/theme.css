@@ -1,0 +1,84 @@
+/* Koati's look on the toolbar. The tokens in theme.ts do most of it;
+   this file keeps the release's color to its dot and lights the buttons. */
+:host {
+    --paper: #fff;
+    --accent-ink: #fff;
+    --hud-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.06);
+    --mark: radial-gradient(circle, #000 0 100%);
+    --mark-shape: radial-gradient(circle, #000 0 100%);
+}
+
+.dot,
+.dock__rel > .dot,
+.menu__dot {
+    height: 8px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.dock {
+    background: #f1f1f0;
+    border-color: rgb(0 0 0 / 0.08);
+}
+
+.dock__rel,
+.state {
+    color: var(--ink);
+}
+
+.dock__rel:hover:not(:disabled),
+.dock__rel[aria-expanded='true'] {
+    background: rgb(0 0 0 / 0.05);
+}
+
+.state {
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--ts);
+    font-weight: 500;
+}
+
+/* Lit from above, as Koati's buttons are. */
+.btn--primary,
+.btn--primary:hover:not(:disabled),
+.pill__group.is-on {
+    border-color: #000;
+    background: linear-gradient(180deg, #343434, #121212 58%, #0c0c0c);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.16),
+        0 1px 1px rgb(0 0 0 / 0.18),
+        0 5px 12px -5px rgb(0 0 0 / 0.35);
+}
+
+.btn--primary:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+}
+
+.pin {
+    --pin-bg: #121212;
+    --pin-ink: #fff;
+}
+
+@supports (corner-shape: squircle) {
+    .dock,
+    .dock__card,
+    .btn,
+    .pill__group,
+    .pill__btn,
+    .composer,
+    .menu,
+    .popover {
+        corner-shape: squircle;
+    }
+}
+
+/* Koati sets times and counts in sentence case. */
+.state,
+.mono,
+.menu__sub,
+.ed__meta {
+    text-transform: none;
+    letter-spacing: 0;
+}

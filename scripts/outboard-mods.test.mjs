@@ -14,9 +14,9 @@ test('the Koati tab and look build', async () => {
     const code = new TextDecoder().decode(built.bytes);
     assert.match(code, /koati:open/);
     assert.match(code, /"koati"/);
-    // Koati's look carries its own font, and the toolbar credits Outboard in Settings.
+    // Koati's look carries its own font. The credit to Outboard is in the code, not on the page.
     assert.match(code, /Figtree/);
-    assert.match(code, /Powered by Outboard/);
+    assert.doesNotMatch(code, /Powered by Outboard/);
 });
 
 /*

@@ -1,7 +1,10 @@
 /**
  * Koati on Outboard's toolbar: a tab with what the agency has open on this
- * page and one box to ask them about it, Koati's look (`themes/koati/`), and a
- * page in Settings that credits Outboard.
+ * page and one box to ask them about it, and Koati's look (`themes/koati/`).
+ *
+ * The toolbar itself is Outboard, made by Corey Moen at No-Code Supply Co. and
+ * open source: https://github.com/nocodesupplyco/outboard. The page doesn't
+ * name it, so the thanks live here.
  *
  * Outboard hands a mod no tokens, so the tab holds none either. It talks to
  * Koati's own line on the page, `window.koati` (Koati's docs/website-view.md
@@ -184,27 +187,8 @@ function Panel() {
     );
 }
 
-/** Who makes the toolbar, said once and quietly. */
-const outboardMark = (
-    <svg width="16" height="13" viewBox="0 0 101 82" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-        <path d="M50 0C88 0 101 5 101 41S88 82 50 82 0 77 0 41 12 0 50 0ZM30.5 49H70.5V65H30.5Z" />
-    </svg>
-);
-
-function About() {
-    return (
-        <div className="koati-pad">
-            <Line>Comments, edits and releases on this page are powered by Outboard, open source by No-Code Supply Co.</Line>
-            <div className="koati-actions">
-                <Button onClick={() => window.open('https://github.com/nocodesupplyco/outboard', '_blank', 'noopener')}>See Outboard on GitHub</Button>
-            </div>
-        </div>
-    );
-}
-
 export default defineOutboard({
     themes: [koatiTheme],
-    settings: [{ id: 'about', label: 'About this toolbar', detail: 'Powered by Outboard', icon: outboardMark, Page: About, everyone: true }],
     tabs: [
         {
             id: 'koati',

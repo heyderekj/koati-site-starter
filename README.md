@@ -56,7 +56,7 @@ The toolbar also has Koati's look: Figtree, white panels and near-black buttons,
 "ui": { "tabs": ["chat", "content", "inbox", "koati", "settings"] }
 ```
 
-Outboard's name then shows in the toolbar's Settings, as "Powered by Outboard". It's also on Outboard's sign-in page, in some of its messages and in the `/outboard` address, which a theme can't change. The Koati tab doesn't show on a phone yet.
+The toolbar is [Outboard](https://github.com/nocodesupplyco/outboard), made by Corey Moen at No-Code Supply Co. Its name still shows on its sign-in page, in some of its messages and in the `/outboard` address, which a theme can't change. The Koati tab doesn't show on a phone yet.
 
 Koati's look and tab are this site's own files, so updating Outboard doesn't touch them. Outboard is pinned to an exact version in `package.json`: to update, run `npm i -D -E @nocodesupplyco/outboard@latest`, then `npm test`, which fails and says what to change if the new version renamed something the look depends on.
 

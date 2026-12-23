@@ -1,6 +1,7 @@
 /**
- * A Koati tab on Outboard's toolbar: what the agency has open on this page,
- * and one box to ask them about it.
+ * Koati on Outboard's toolbar: a tab with what the agency has open on this
+ * page and one box to ask them about it, Koati's look (`themes/koati/`), and a
+ * page in Settings that credits Outboard.
  *
  * Outboard hands a mod no tokens, so the tab holds none either. It talks to
  * Koati's own line on the page, `window.koati` (Koati's docs/website-view.md
@@ -10,6 +11,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Empty, Item, Section, closePanel, defineOutboard, openTab } from '@nocodesupplyco/outboard/mods';
+import koatiTheme from './themes/koati/theme.js';
 
 interface OpenOnPage {
     id: string;
@@ -59,10 +61,10 @@ function useKoati() {
     return state;
 }
 
+/** Koati's four tiles, in the toolbar's own ink. */
 const mark = (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        <rect x="4" y="4" width="16" height="16" rx="5" />
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+    <svg width="13" height="13" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M64 0H228C276 0 292 16 292 64V228C292 276 276 292 228 292H64C16 292 0 276 0 228V64C0 16 16 0 64 0ZM372 0H540C584 0 600 16 600 60V68A224 224 0 0 1 376 292H372C324 292 308 276 308 228V64C308 16 324 0 372 0ZM64 308H228C276 308 292 324 292 372V536C292 584 276 600 228 600H64C16 600 0 584 0 536V372C0 324 16 308 64 308ZM376 308A224 224 0 0 1 600 532V540C600 584 584 600 540 600H372C324 600 308 584 308 536V372C308 324 324 308 372 308Z" />
     </svg>
 );
 
@@ -182,7 +184,27 @@ function Panel() {
     );
 }
 
+/** Who makes the toolbar, said once and quietly. */
+const outboardMark = (
+    <svg width="16" height="13" viewBox="0 0 101 82" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+        <path d="M50 0C88 0 101 5 101 41S88 82 50 82 0 77 0 41 12 0 50 0ZM30.5 49H70.5V65H30.5Z" />
+    </svg>
+);
+
+function About() {
+    return (
+        <div className="koati-pad">
+            <Line>Comments, edits and releases on this page are powered by Outboard, open source by No-Code Supply Co.</Line>
+            <div className="koati-actions">
+                <Button onClick={() => window.open('https://github.com/nocodesupplyco/outboard', '_blank', 'noopener')}>See Outboard on GitHub</Button>
+            </div>
+        </div>
+    );
+}
+
 export default defineOutboard({
+    themes: [koatiTheme],
+    settings: [{ id: 'about', label: 'About this toolbar', detail: 'Powered by Outboard', icon: outboardMark, Page: About, everyone: true }],
     tabs: [
         {
             id: 'koati',

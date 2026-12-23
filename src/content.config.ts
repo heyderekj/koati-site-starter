@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { sanityPages } from 'koati-astro/sanity';
+import { env } from './lib/koati';
 
 /**
  * Every page's words, as a file. Change a heading here, or point at it on the
@@ -9,12 +10,12 @@ import { sanityPages } from 'koati-astro/sanity';
  * Or every page's words in Sanity, once the build knows which project
  * (README § Pages in Sanity). The pages are the same either way.
  */
-const { SANITY_PROJECT_ID, SANITY_DATASET, SANITY_READ_TOKEN, KOATI_SANITY_PILOT } = process.env;
+const projectId = env('SANITY_PROJECT_ID');
 
 const pages = defineCollection({
     loader:
-        SANITY_PROJECT_ID && KOATI_SANITY_PILOT !== '1'
-            ? sanityPages({ projectId: SANITY_PROJECT_ID, dataset: SANITY_DATASET, token: SANITY_READ_TOKEN })
+        projectId && process.env.KOATI_SANITY_PILOT !== '1'
+            ? sanityPages({ projectId, dataset: env('SANITY_DATASET') || undefined, token: env('SANITY_READ_TOKEN') })
             : glob({ pattern: '**/*.md', base: './src/content/pages' }),
     schema: z.object({
         title: z.string(),

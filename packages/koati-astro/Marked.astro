@@ -1,11 +1,10 @@
 ---
 /** A section, with the elements that show its properties marked (`marks.mjs`). */
-import { mark } from './marks.mjs';
+import { draw } from './marks.mjs';
 
-const { words } = Astro.props;
-const plain = await Astro.slots.render('plain');
-// Marks are only ever extra: a section that can't be drawn with them goes without.
-const wrapped = await Astro.slots.render('wrapped').catch(() => '');
+const { words, name } = Astro.props;
+const { html, marked } = await draw(Astro.slots, words);
+if (!marked) console.warn(`[koati-astro] ${name} changes its copy before showing it, so Koati can’t point at what’s inside it.`);
 ---
 
-<Fragment set:html={mark(plain, wrapped, words)} />
+<Fragment set:html={html} />

@@ -24,6 +24,8 @@ Every `.astro` file in the folder is a section. `RiderQuote.astro` is `riderQuot
 - **Draws each section** in every look it has, up to 48, at `/.well-known/koati-parts/<part>`, when the site is built. The copy is a stand-in, or the section's own: `export const sample = { heading: '…' }`. A section that can't be drawn that way is left out, and never stops the build.
 - **Says where things are on the page.** Comments around each section (`<!--koati:section marisol quote-->`) and `data-koati-prop="heading"` on the element that shows it. It finds the element by drawing the section twice, once with each value marked, and keeps the marks only when nothing else changed.
 
+A section that cuts, counts or rewrites its copy is left unmarked, and the build says so. Keys and ids are written the way an address would have them (`l%C3%B6sungen`).
+
 It adds no JavaScript to the site, and nothing on the live site answers to anything sent to it.
 
 ## Pages in Sanity
@@ -39,4 +41,6 @@ Every published `page` document, by its slug, read when the site is built. Pictu
 ## Not here yet
 
 - Formatted text (Portable Text, or a property drawn with `set:html`).
+- The crop and hotspot somebody sets on a picture in Sanity.
+- Lists of plain strings (`string[]`) and lists inside a list. Koati is told they're there, and offers nothing for them.
 - Pictures typed as `ImageMetadata`, which come from the repository.

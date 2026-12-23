@@ -53,8 +53,8 @@ When the site is built, [`packages/koati-astro`](packages/koati-astro/README.md)
 
 The same pages can live in [Sanity](https://www.sanity.io) instead of files. Set `SANITY_PROJECT_ID` where the site is built, `SANITY_DATASET` if it isn't `production`, and `SANITY_READ_TOKEN` with a viewer token if the dataset is private. Every published document of type `page` is then a page:
 
-- `slug.current` is its address, and `home` is the front page.
-- `title`, `description`, `heading`, `lede` and `cta` are what they are in a file.
+- `slug.current` is its address, and `home` is the front page. A page without one is left off the site.
+- `title`, `description`, `heading`, `lede` and `cta` are what they are in a file. All but `cta` are needed: a published page without one stops the build and says which, so the site stays as it was. Make them required in your schema.
 - `sections` is its list of sections. `_type` names the part, and Koati adds, moves and changes them there.
 
 The site reads Sanity when it's built, so have Sanity build it on publish: make a deploy hook on your host, then a webhook to it in Sanity under API.

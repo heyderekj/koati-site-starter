@@ -10,24 +10,30 @@
  */
 const [OPEN, MID, CLOSE] = ['\uE000', '\uE001', '\uE002'];
 
-const MARK = new RegExp(`${OPEN}([\\w.-]+)${MID}([^${OPEN}${CLOSE}]*)${CLOSE}`, 'g');
-const TAG = `<[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*`;
+/** A path is names and keys, each key written the way an address would have it. */
+const PATH = '[\\w.%-]+';
+const MARK = new RegExp(`${OPEN}(${PATH})${MID}([^${OPEN}${CLOSE}]*)${CLOSE}`, 'g');
+/** An element that holds something: words after a `<br>` or an `<img>` aren't in it. */
+const TAG = `<(?!(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)\\b)[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*(?<!/)`;
 const TOKENS = new RegExp(`<!--[\\s\\S]*?-->|<(script|style|textarea|title)\\b[\\s\\S]*?</\\1>|</?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|<`, 'g');
 const ENTITIES = { amp: '&', '#38': '&', lt: '<', gt: '>', quot: '"', '#34': '"', '#39': "'" };
 
 /** A script Astro adds once a page, with the first drawing of whatever needs it. */
 const ONCE = /<script type="module"[^>]*>[\s\S]*?<\/script>/g;
 
+/** A key as it's written in a comment or a path, whatever letters it has. */
+export const written = (key) => encodeURIComponent(String(key ?? '')).replace(/[.!~*'()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
 /**
  * The same properties with every value a person fills wrapped, and what each
  * one said, by its path (`heading`, `items.0.title`).
  */
-export function wrap(values, props, path = '', words = {}) {
+export function wrap(values, props, kinds = ['text', 'link', 'image'], path = '', words = {}) {
     const wrapped = Object.fromEntries(
         Object.entries(values).map(([name, value]) => {
             const prop = props.find((p) => p.name === name);
-            if (prop?.kind === 'items' && Array.isArray(value)) return [name, value.map((one, i) => wrap(one, prop.item, `${path}${name}.${one._key ?? one.key ?? i}.`, words).wrapped)];
-            if (!['text', 'link', 'image'].includes(prop?.kind) || typeof value !== 'string' || value === '') return [name, value];
+            if (prop?.kind === 'items' && Array.isArray(value)) return [name, value.map((one, i) => wrap(one, prop.item, kinds, `${path}${name}.${written(one._key ?? one.key ?? i)}.`, words).wrapped)];
+            if (!kinds.includes(prop?.kind) || typeof value !== 'string' || value === '') return [name, value];
             words[path + name] = value;
 
             return [name, OPEN + path + name + MID + value + CLOSE];
@@ -37,15 +43,31 @@ export function wrap(values, props, path = '', words = {}) {
     return { wrapped, words };
 }
 
-export const unwrap = (html) => html.replace(new RegExp(`${OPEN}[\\w.-]+${MID}|${CLOSE}`, 'g'), '');
+export const unwrap = (html) => html.replace(new RegExp(`${OPEN}${PATH}${MID}|${CLOSE}`, 'g'), '');
 
-/** The section as it is, with its marks on when they change nothing else. */
+/**
+ * A section from its three drawings: as it is, with every value marked, and
+ * with only its copy marked, for one that looks inside an address. `marked`
+ * says whether either could be used.
+ */
+export async function draw(slots, words) {
+    const plain = await slots.render('plain');
+    for (const way of ['wrapped', 'copy']) {
+        // Marks are only ever extra: a section that can't be drawn with them goes without.
+        const html = mark(plain, await slots.render(way).catch(() => ''), words);
+        if (html !== null) return { html, marked: true };
+    }
+
+    return { html: plain, marked: false };
+}
+
+/** The section with its marks on, or null when they'd change anything else. */
 export function mark(plain, wrapped, words) {
     const once = plain.match(ONCE) ?? [];
     if (unwrap(wrapped) === plain) return place(wrapped, words);
     if (once.length && unwrap(wrapped) === plain.replace(ONCE, '')) return place(wrapped, words) + once.join('');
 
-    return plain;
+    return null;
 }
 
 function place(html, words) {

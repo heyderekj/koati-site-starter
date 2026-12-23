@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -42,6 +42,18 @@ test('a part’s own file says what it takes', () => {
         size: 'other',
     });
     assert.deepEqual(propsOf(PART).filter((p) => p.default !== undefined).map((p) => [p.name, p.default]), [['layout', 'list'], ['wide', true]]);
+});
+
+test('copy only where a string can be saved, and a choice only when that’s all it is', () => {
+    const code = "interface Props { heading: string | null, layout?: 'a, b' | 'c', onClose: () => void, tags: string[], cta: { label: string; look: 'solid' | 'quiet' }, groups: { title: string; links: { label: string }[] }[]; href: string | URL }";
+
+    assert.deepEqual(listed(propsOf(code)), { heading: 'text', 'layout?': ['a, b', 'c'], onClose: 'other', tags: 'other', cta: 'other', groups: [{ title: 'text', links: 'other' }], href: 'link' });
+});
+
+test('no two files are one on a Mac', () => {
+    const files = readdirSync(new URL('..', import.meta.url)).map((file) => file.toLowerCase());
+
+    assert.equal(new Set(files).size, files.length);
 });
 
 test('every look, the one it starts in first, and never a wall of them', () => {
@@ -92,6 +104,22 @@ test('Sanity’s documents become the pages, with pictures as addresses', async 
     assert.equal(asked.init.headers.Authorization, 'Bearer viewer');
     await assert.rejects(sanityPages({ projectId: 'evil.com/x' }).load({}), /isn’t a Sanity project/);
     assert.equal(plain({ asset: { _ref: 'file-x' } }, { projectId: 'a', dataset: 'b' }), undefined);
+    assert.equal(plain({ _type: 'image', crop: {} }, { projectId: 'a', dataset: 'b' }), undefined, 'A picture taken off in the Studio.');
+});
+
+test('a page in Sanity without an address is left off, and two never share one', async (t) => {
+    const said = [];
+    const load = async (...documents) => {
+        t.mock.method(globalThis, 'fetch', async () => Response.json({ result: documents }));
+        const kept = [];
+        await sanityPages({ projectId: 'abc123' }).load({ store: { clear() {}, set: (page) => kept.push(page.id) }, parseData: async ({ data }) => data, generateDigest: () => 'd', logger: { warn: (words) => said.push(words) } });
+
+        return kept;
+    };
+
+    assert.deepEqual(await load({ _id: 'a', slug: { current: 'about' } }, { _id: 'b', title: 'Half made' }), ['about']);
+    assert.match(said[0], /“Half made” has no slug/);
+    await assert.rejects(load({ _id: 'a', slug: { current: 'home' } }, { _id: 'b', slug: { current: '/' } }), /same address, the front page: a and b/);
 });
 
 let out;
@@ -106,7 +134,7 @@ after(() => rmSync(out, { recursive: true, force: true }));
 test('a page says where each section is and which element shows what', () => {
     const page = read('index.html');
 
-    assert.match(page, /<!--koati:sections page-home sections--><!--koati:section a1 story-->/);
+    assert.match(page, /<!--koati:sections %C3%BCber\/uns sections--><!--koati:section a1 story-->/);
     assert.match(page, /<h2[^>]* data-koati-prop="heading">Tom &amp; &quot;Ann&quot; &lt;3&#39;s<\/h2>/);
     assert.match(page, /As they put it: <!--koati:prop body-->It held\.<!--\/koati:prop-->/);
     assert.match(page, /<img src="\/a\.jpg" data-koati-prop-src="photo" alt="A bike" data-koati-prop-alt="photoAlt"/);
@@ -114,6 +142,17 @@ test('a page says where each section is and which element shows what', () => {
     assert.match(page, /<li[^>]* data-koati-prop="items\.i1\.title">One<\/li><li[^>]*><\/li>/);
     assert.doesNotMatch(page, /[\uE000-\uE002]|%EE%80/, 'What marks the words never reaches the page.');
     assert.equal(page.match(/console\.log/g).length, 1, 'A section’s script is there once.');
+});
+
+test('marks are on what holds the words, and on the copy of a section that reads its own link', () => {
+    const page = read('index.html');
+
+    assert.match(page, /<!--koati:section 5 linked-->/, 'Without a key, a section is its place in the list, hidden ones counted.');
+    assert.match(page, /<h2[^>]* data-koati-prop="heading">Read more/);
+    assert.match(page, /<br><!--koati:prop note-->It folds<!--\/koati:prop-->/);
+    assert.match(page, /<img src="\/i\.svg" data-koati-prop-src="icon" alt="">\s*<!--koati:prop note-->/);
+    assert.match(page, /<!--koati:section l%C3%B6sung%20nr%2E%201 story-->/);
+    assert.match(page, /data-koati-prop="items\.a%20b%2Ec\.title">Any letters/);
 });
 
 test('a section is left exactly as it is when marking it would change it', () => {
@@ -126,9 +165,9 @@ test('a section is left exactly as it is when marking it would change it', () =>
 
 test('each part is listed, and drawn in every look it has', () => {
     const { parts } = JSON.parse(read('.well-known/koati-parts.json'));
-    assert.deepEqual(parts.map((p) => p.part), ['onlyReal', 'shouts', 'story']);
-    assert.deepEqual(parts[2].starts, { layout: 'narrow' });
-    assert.equal(parts[2].drawn, '/.well-known/koati-parts/story');
+    assert.deepEqual(parts.map((p) => p.part), ['linked', 'onlyReal', 'shouts', 'story']);
+    assert.deepEqual(parts[3].starts, { layout: 'narrow' });
+    assert.equal(parts[3].drawn, '/.well-known/koati-parts/story');
 
     const drawn = read('.well-known/koati-parts/story/index.html');
     assert.deepEqual([...drawn.matchAll(/data-koati-look="([^"]+)"/g)].map((m) => JSON.parse(m[1].replaceAll('&quot;', '"'))), [{ layout: 'narrow' }, { layout: 'wide' }]);

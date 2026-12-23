@@ -7,10 +7,12 @@ const sections = [
     { _key: 'c3', _type: 'story', heading: 'Not yet', hidden: true },
     { _key: 'd4', _type: 'gone', heading: 'No part for this' },
     { _key: 'e5', _type: 'onlyReal', date: '2026-12-23' },
+    { _type: 'linked', heading: 'Read more', note: 'It folds', href: 'https://example.com', icon: '/i.svg' },
+    { _key: 'lösung nr. 1', _type: 'story', heading: 'Keys', items: [{ _key: 'a b.c', title: 'Any letters' }] },
 ];
 ---
 
 <html lang="en">
     <head><title>Home</title></head>
-    <body><Sections of={sections} page="page-home" /></body>
+    <body><Sections of={sections} page="über/uns" /></body>
 </html>

@@ -7,6 +7,11 @@
  * so the two agree on what a part takes.
  */
 
+import { basename } from 'node:path';
+
+/** `RiderQuote.astro` is `riderQuote`: what a section of it is called in a page, and its `_type` in Sanity. */
+export const partOf = (file) => basename(file, '.astro').replace(/^[A-Z]+(?=[A-Z][a-z]|$)|^[A-Z]/, (start) => start.toLowerCase());
+
 /** Properties a section is placed with, never something a person fills. */
 const NEVER = new Set(['class', 'className', 'id', 'style', 'children', 'as', 'tag']);
 
@@ -22,35 +27,56 @@ export function propsOf(code) {
         // A choice written one option a line is one type.
         .replace(/:\s*\n\s*\|/g, ': ')
         .replace(/\n\s*\|/g, ' |');
-    const shapes = new Map([...clean.matchAll(/(?:interface|type)\s+(\w+)[^{=]*=?\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map((m) => [m[1], members(m[2])]));
+    const shapes = new Map([...clean.matchAll(/(?:interface|type)\s+(\w+)[^{=;]*=?\s*\{/g)].map((m) => [m[1], members(clean.slice(m.index + m[0].length))]));
     const own = shapes.get('Props') ?? [...shapes].find(([name]) => name.endsWith('Props'))?.[1] ?? [];
     const starts = defaults(clean);
 
     return typed(own, shapes).map((prop) => (starts.has(prop.name) ? { ...prop, default: starts.get(prop.name) } : prop));
 }
 
+/**
+ * What a shape holds, from after its `{` to the `}` that closes it. Each ends
+ * at a line, a `;` or a `,` that isn't inside something else, so a short
+ * shape on one line and a list inside a list are both read.
+ */
 function members(body) {
-    // A short one is written on one line: `interface Point { title: string; body?: string }`.
-    return [...body.replace(/;(?![^{]*\})/g, ';\n').matchAll(/^\s*(?:readonly\s+)?['"]?([\w-]+)['"]?(\?)?\s*:\s*((?:[^;{}\n]|\{[^{}]*\})+)[;,]?\s*$/gm)].map((m) => ({ name: m[1], needed: !m[2], type: m[3].trim() }));
+    const found = [''];
+    let depth = 0;
+    // Words in quotes are one piece, and an arrow doesn't close anything.
+    for (const [piece] of body.matchAll(/'[^']*'|"[^"]*"|=>|[\s\S]/g)) {
+        depth += '{(<['.includes(piece) ? 1 : '})>]'.includes(piece) ? -1 : 0;
+        if (depth < 0) break;
+        if (depth === 0 && ';,\n'.includes(piece)) found.push('');
+        else found[found.length - 1] += piece;
+    }
+
+    return found
+        .map((member) => member.match(/^\s*(?:readonly\s+)?['"]?([\w-]+)['"]?(\?)?\s*:\s*([\s\S]+?)\s*$/))
+        .filter(Boolean)
+        .map((m) => ({ name: m[1], needed: !m[2], type: m[3] }));
 }
+
+const CHOICE = /^(?:'[^']+'|"[^"]+"|undefined|null)(?:\s*\|\s*(?:'[^']+'|"[^"]+"|undefined|null))+$/;
 
 function typed(list, shapes, inside = false) {
     return list
         .filter((m) => !NEVER.has(m.name))
         .map(({ name, needed, type }) => {
-            const options = [...type.matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+            // Only a choice when that's all it is, and only copy when a string can be saved there: not in `string[]`.
+            const options = CHOICE.test(type) ? [...type.matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]) : [];
+            const string = !/^[{(]|^\w+</.test(type) && type.split('|').some((one) => one.trim() === 'string');
             const of = type.match(/^(?:Array<(\w+)>|(\w+)\[\])$/);
             // Written in place: `items: { question: string; answer: string }[]`.
-            const inPlace = type.match(/^(?:Array<)?\{([\s\S]*)\}(?:>|\[\])$/);
-            const item = (of && shapes.get(of[1] ?? of[2])) || (inPlace && members(inPlace[1].replace(/[;,]/g, ';\n') + ';'));
+            const inPlace = type.match(/^(?:Array<\s*)?\{([\s\S]*\})\s*(?:>|\[\])$/);
+            const item = (of && shapes.get(of[1] ?? of[2])) || (inPlace && members(inPlace[1]));
 
             if (item && !inside) return { name, kind: 'items', needed, item: typed(item, shapes, true) };
             if (options.length > 1) return { name, kind: 'choice', needed, options };
             if (/^boolean\b/.test(type)) return { name, kind: 'toggle', needed };
-            if (/ImageMetadata/.test(type) || (type.startsWith('string') && /^(image|img|photo|picture|src|cover|poster)$|(Image|Photo|Picture|Src)$/.test(name))) return { name, kind: 'image', needed };
-            if (type.startsWith('string') && /^(href|url|link|to)$|(Href|Url|Link)$/.test(name)) return { name, kind: 'link', needed };
+            if (/ImageMetadata/.test(type) || (string && /^(image|img|photo|picture|src|cover|poster)$|(Image|Photo|Picture|Src)$/.test(name))) return { name, kind: 'image', needed };
+            if (string && /^(href|url|link|to)$|(Href|Url|Link)$/.test(name)) return { name, kind: 'link', needed };
 
-            return { name, kind: type.startsWith('string') ? 'text' : 'other', needed };
+            return { name, kind: string ? 'text' : 'other', needed };
         });
 }
 

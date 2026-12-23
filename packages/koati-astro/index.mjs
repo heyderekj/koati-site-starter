@@ -1,12 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listed, propsOf } from './props.mjs';
+import { listed, partOf, propsOf } from './props.mjs';
 
 const VIRTUAL = 'virtual:koati-astro/parts';
-
-/** `RiderQuote.astro` is `riderQuote`: what a section of it is called in a page, and its `_type` in Sanity. */
-const partOf = (file) => basename(file, '.astro').replace(/^[A-Z]+(?=[A-Z][a-z]|$)|^[A-Z]/, (start) => start.toLowerCase());
 
 /**
  * Pages made of sections, that Koati can add to, move and change.
@@ -53,8 +50,10 @@ function parts(root, folder) {
                     this.addWatchFile(join(dir, file));
                     const at = `${folder.replace(/^\.?\/|\/$/g, '')}/${file}`;
                     const code = readFileSync(join(dir, file), 'utf8');
+                    const props = propsOf(code);
+                    if (!props.length && /\b(interface|type)\s+\w*Props\b/.test(code)) console.warn(`[koati-astro] ${at} has Props that couldn’t be read, so Koati can’t offer what it takes. Write them as \`interface Props { … }\`.`);
 
-                    return { part: partOf(file), at, props: propsOf(code), sample: /^export const sample\b/m.test(code), name: names.get(at)?.name ?? basename(file, '.astro').replace(/(?<=[a-z])(?=[A-Z])/g, ' '), use: names.get(at)?.use };
+                    return { part: partOf(file), at, props, sample: /^export const sample\b/m.test(code), name: names.get(at)?.name ?? basename(file, '.astro').replace(/(?<=[a-z])(?=[A-Z])/g, ' '), use: names.get(at)?.use };
                 });
 
             return [

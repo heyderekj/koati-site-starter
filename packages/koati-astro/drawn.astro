@@ -1,8 +1,8 @@
 ---
 /** One section in every look it has, with stand-in copy, for Koati to show in its place on a page. */
 import { parts } from 'virtual:koati-astro/parts';
-import Drawn from './Drawn.astro';
 import { looksOf, standIns } from './looks.mjs';
+import Look from './Look.astro';
 import { wrap } from './marks.mjs';
 
 export const getStaticPaths = () => Object.keys(parts).map((part) => ({ params: { part } }));
@@ -11,6 +11,7 @@ const { Part, name, props, sample } = parts[Astro.params.part!];
 const looks = looksOf(props);
 const values = { ...standIns(props), ...sample };
 const { wrapped, words } = wrap(values, props);
+const copy = wrap(values, props, ['text']).wrapped;
 ---
 
 <!doctype html>
@@ -24,10 +25,11 @@ const { wrapped, words } = wrap(values, props);
     <body>
         {
             looks.map((look) => (
-                <Drawn {look} {words}>
+                <Look {look} {words}>
                     <Part slot="plain" {...values} {...look} />
                     <Part slot="wrapped" {...wrapped} {...look} />
-                </Drawn>
+                    <Part slot="copy" {...copy} {...look} />
+                </Look>
             ))
         }
     </body>

@@ -7,7 +7,7 @@
  */
 import { parts } from 'virtual:koati-astro/parts';
 import Marked from './Marked.astro';
-import { wrap } from './marks.mjs';
+import { wrap, written } from './marks.mjs';
 
 interface Props {
     /** The sections: `_type` or `part` names the part, `_key` or `key` the section, the rest is what the part takes. */
@@ -19,27 +19,29 @@ interface Props {
 }
 
 const { of = [], page = '', list = 'sections' } = Astro.props;
-const word = (value: unknown) => String(value ?? '').replace(/[^\w./-]/g, '');
+// An address is easier to read with its slashes.
+const place = page.split('/').map(written).join('/');
 const note = (words: string) => `<!--${words}-->`;
 
-const sections = of
-    .filter((section) => section.hidden !== true)
-    .flatMap((section, i) => {
-        const { _type, _key, part = _type, key = _key ?? i, hidden, ...values } = section;
-        const found = parts[String(part)];
-        if (!found) console.warn(`[koati-astro] No section called “${part}” (${page}). It’s left out of the page.`);
+const sections = of.flatMap((section, i) => {
+    // One without a key is its place in the list, hidden ones counted.
+    const { _type, _key, part = _type, key = _key ?? i, hidden, ...values } = section;
+    if (hidden === true) return [];
+    const found = parts[String(part)];
+    if (!found) console.warn(`[koati-astro] No section called “${part}” (${page}). It’s left out of the page.`);
 
-        return found ? [{ ...found, ...wrap(values, found.props), values, open: `koati:section ${word(key)} ${word(part)}` }] : [];
-    });
+    return found ? [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }] : [];
+});
 ---
 
-<Fragment set:html={note(`koati:sections ${word(page)} ${word(list)}`)} />{
-    sections.map(({ Part, values, wrapped, words, open }) => (
+<Fragment set:html={note(`koati:sections ${place} ${written(list)}`)} />{
+    sections.map(({ Part, name, values, wrapped, copy, words, open }) => (
         <>
             <Fragment set:html={note(open)} />
-            <Marked {words}>
+            <Marked {words} {name}>
                 <Part slot="plain" {...values} />
                 <Part slot="wrapped" {...wrapped} />
+                <Part slot="copy" {...copy} />
             </Marked>
             <Fragment set:html={note('/koati:section')} />
         </>

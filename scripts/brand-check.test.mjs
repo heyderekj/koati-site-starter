@@ -110,6 +110,16 @@ test('the words in a page’s sections, every one of them', () => {
     ]);
 });
 
+test('what a section takes says which of its words are copy', () => {
+    const part = ['---', 'interface Props { note: string; tags?: string[]; photoUrl?: string; look?: \'loud!\' | \'calm\' }', 'const { note, tags = [] } = Astro.props;', '---', '<p>{note}</p>{tags.map((tag) => <b>{tag}</b>)}', ''].join('\n');
+    const page = ['---', 'title: Us', 'sections:', '    - key: artisanal', '      part: tagged', '      note: Quiet', '      photoUrl: https://example.com/artisanal!', '      look: loud!', '      tags:', '          - Our artisanal bread', '          - https://example.com/artisanal', '      madeUp: artisanal', '---', ''].join('\n');
+    const list = JSON.stringify({ parts: [{ name: 'Tagged', file: 'src/components/sections/Tagged.astro', use: 'x' }] });
+
+    assert.deepEqual(whats(site({ 'brand/parts.json': list, 'src/components/sections/Tagged.astro': part, 'src/content/pages/index.md': page })).filter((what) => what.includes('pages/')), [
+        'src/content/pages/index.md:10 One of a section\'s tags: “Our artisanal bread”',
+    ]);
+});
+
 test('tokens.css has to say what tokens.json says', () => {
     const result = site({ 'src/styles/tokens.css': ':root {\n    --ink: #16201b;\n    --paper: #ffffff;\n    --font: Georgia, serif;\n}\n' });
     assert.deepEqual(whats(result), ['src/styles/tokens.css:3 --paper: #ffffff', 'src/styles/tokens.css:1 --accent isn\'t in src/styles/tokens.css', 'src/styles/tokens.css:4 --font: Georgia, serif']);

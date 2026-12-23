@@ -1,0 +1,34 @@
+---
+import { Button, Card, Col, ContentWrap, Img, Row, Section } from '@nocodesupplyco/mast-astro';
+
+interface Props {
+    heading: string;
+    body: string;
+    button?: string;
+    href?: string;
+    image: string;
+    imageAlt?: string;
+    /** Which side the picture is on. */
+    layout?: 'picture-left' | 'picture-right';
+    shape?: 'wide' | 'square' | 'tall';
+    tone?: 'base' | 'alt';
+}
+
+const { heading, body, button, href, image, imageAlt = '', layout = 'picture-right', shape = 'wide', tone = 'base' } = Astro.props;
+const ratio = ({ wide: '4x3', square: '1x1', tall: '3x4' } as const)[shape];
+---
+
+<Section theme={tone}>
+    <Row align="center" justify="between">
+        <Col size={6} class={layout === 'picture-right' ? 'col-lg-last' : undefined}>
+            <Card><Img src={image} alt={imageAlt} ratio={ratio} /></Card>
+        </Col>
+        <Col size={5}>
+            <ContentWrap align="left">
+                <h2>{heading}</h2>
+                <p class="paragraph-lg">{body}</p>
+                {button && href && <Button href={href} variant="secondary">{button}</Button>}
+            </ContentWrap>
+        </Col>
+    </Row>
+</Section>

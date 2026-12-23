@@ -1,0 +1,27 @@
+---
+import { Button, Col, ContentWrap, Row, Section } from '@nocodesupplyco/mast-astro';
+
+interface Props {
+    heading: string;
+    lede?: string;
+    button: string;
+    href: string;
+    layout?: 'left' | 'centered' | 'across';
+    tone?: 'base' | 'alt';
+}
+
+const { heading, lede, button, href, layout = 'left', tone = 'alt' } = Astro.props;
+---
+
+<Section theme={tone}>
+    <Row justify={layout === 'centered' ? 'center' : 'between'} align={layout === 'across' ? 'center' : 'stretch'}>
+        <Col size={8}>
+            <ContentWrap align={layout === 'centered' ? 'center' : 'left'}>
+                <h2>{heading}</h2>
+                {lede && <p class="paragraph-lg">{lede}</p>}
+                {layout !== 'across' && <Row justify={layout === 'centered' ? 'center' : 'start'}><Col size="shrink"><Button href={href}>{button}</Button></Col></Row>}
+            </ContentWrap>
+        </Col>
+        {layout === 'across' && <Col size="shrink"><Button href={href}>{button}</Button></Col>}
+    </Row>
+</Section>

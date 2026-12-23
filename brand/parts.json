@@ -13,6 +13,11 @@
         { "name": "Divider", "file": "@nocodesupplyco/mast-astro/components/Divider.astro", "use": "A line between two parts of one section. Between sections, the space does it." },
         { "name": "Features", "file": "@nocodesupplyco/mast-astro/components/recipes/Features.astro", "use": "A section of three or more things the company does, as cards." },
         { "name": "Side by side", "file": "@nocodesupplyco/mast-astro/components/recipes/Split.astro", "use": "Words on one side, a picture on the other. Leave its action out: that button links nowhere yet." },
-        { "name": "Team", "file": "@nocodesupplyco/mast-astro/components/recipes/Team.astro", "use": "The people, each with a photo, name and role." }
+        { "name": "Team", "file": "@nocodesupplyco/mast-astro/components/recipes/Team.astro", "use": "The people, each with a photo, name and role." },
+        { "name": "Points", "file": "src/components/sections/Points.astro", "use": "Three or more things the company does or stands for, each a title and a sentence. Cards for things people compare, a list for longer ones." },
+        { "name": "Side by side, with a button", "file": "src/components/sections/SideBySide.astro", "use": "Copy on one side and a picture on the other, and somewhere to go next when it has a button." },
+        { "name": "Quote", "file": "src/components/sections/Quote.astro", "use": "One thing somebody said, with their name. Only what they really said." },
+        { "name": "Questions, as a section", "file": "src/components/sections/Questions.astro", "use": "The questions people ask before they get in touch, each opening to its answer." },
+        { "name": "Invite", "file": "src/components/sections/Invite.astro", "use": "The end of a page: what to do next, and one button to do it." }
     ]
 }

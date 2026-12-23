@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { Col, ContentWrap, Row, Section } from '@nocodesupplyco/mast-astro';
+import Sections from 'koati-astro/Sections.astro';
 import CallToAction from '../components/CallToAction.astro';
 import Base from '../layouts/Base.astro';
 import { src } from '../lib/koati';
@@ -28,11 +29,16 @@ const { data } = page;
             </Col>
         </Row>
     </Section>
-    <Section>
-        <Row>
-            <Col size={8}>
-                <div class="rich-text"><Content /></div>
-            </Col>
-        </Row>
-    </Section>
+    {
+        page.body?.trim() && (
+            <Section>
+                <Row>
+                    <Col size={8}>
+                        <div class="rich-text"><Content /></div>
+                    </Col>
+                </Row>
+            </Section>
+        )
+    }
+    <Sections of={data.sections} page={data.document ?? page.id} />
 </Base>

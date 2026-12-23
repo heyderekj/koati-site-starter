@@ -32,6 +32,33 @@ The pages are built from [Mast](https://github.com/nocodesupplyco/mast-astro), a
 
 `npm install`, then `npm run dev` to work on it locally. It needs Node 22.12 or later.
 
+## Pages made of sections
+
+Below its heading, a page is a list of sections, top to bottom. Each one names its part and holds the copy that part takes:
+
+```yaml
+sections:
+    - part: quote
+      key: marisol
+      quote: I sold the car in March.
+      name: Marisol
+      layout: centered
+```
+
+A part is a file in `src/components/sections/`: `Quote.astro` is `quote`. What it takes, and what it can look like, is its own `interface Props`, so that's the only place a limit is written. The starter has five: points, side by side, quote, questions and invite. A sixth is one more file and a line in `brand/parts.json`.
+
+When the site is built, [`packages/koati-astro`](packages/koati-astro/README.md) lists the parts in `/.well-known/koati-parts.json` and draws each one, in every look it has, under `/.well-known/koati-parts/`, with stand-in copy. That's what lets Koati show a new section in its place on the page before anybody saves it. Those pages ask search engines to leave them out. If you add a sitemap, filter out `/.well-known/`.
+
+## Pages in Sanity
+
+The same pages can live in [Sanity](https://www.sanity.io) instead of files. Set `SANITY_PROJECT_ID` where the site is built, `SANITY_DATASET` if it isn't `production`, and `SANITY_READ_TOKEN` with a viewer token if the dataset is private. Every published document of type `page` is then a page:
+
+- `slug.current` is its address, and `home` is the front page.
+- `title`, `description`, `heading`, `lede` and `cta` are what they are in a file.
+- `sections` is its list of sections. `_type` names the part, and Koati adds, moves and changes them there.
+
+The site reads Sanity when it's built, so have Sanity build it on publish: make a deploy hook on your host, then a webhook to it in Sanity under API.
+
 ## Comment and edit on the page
 
 [Outboard](https://github.com/nocodesupplyco/outboard) comes with the starter: a small toolbar on the site itself where your team pins a comment to the thing they mean, changes copy in place, and gathers changes into a release with its own preview. Everything it keeps is a file in `outboard/` and every change is a commit, so Koati sees it the way it sees any other change to the repository.

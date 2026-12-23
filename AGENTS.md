@@ -39,6 +39,17 @@ The pages are built from [Mast for Astro](https://github.com/nocodesupplyco/mast
 - Mast's recipes (`Features`, `Split`, `Team`) take their words as props, so those words can't carry `data-koati-src` yet, and their buttons link to `#`. Where people will change the words from Koati, build the section from `Section`, `Row`, `Col` and `Card`, the way the page's header is built.
 - Never edit `node_modules/@nocodesupplyco/mast-astro`. After upgrading it, run `npx @nocodesupplyco/mast-astro init` to refresh the skill; it leaves `theme.css` alone.
 
+## Sections
+
+A page is its heading, then `sections`: a list where each one names its part and holds what that part takes. In a file that's the page's frontmatter; on a site whose pages are in Sanity it's the document's `sections`, and a change to it is made there, by Koati, never here.
+
+- A part is one file in `src/components/sections/`, listed in `brand/parts.json`. Its `interface Props` is what Koati offers people, so write each property the way a person would say it: `heading`, `button`, `layout?: 'left' | 'centered'`. Text, a link, a picture, a choice, a switch and a list of those are what Koati has controls for.
+- Every property that isn't needed has to look right left out: `{lede && <p>…</p>}`, never an empty paragraph.
+- Show copy as it was written. A heading put in capitals is CSS, not `toUpperCase()`, or Koati can't tell which element shows it.
+- A choice changes the layout or the tone, from what the brand has. Never a free color, size or CSS property.
+- `packages/koati-astro` marks which element shows which property by itself, so a section needs no `data-koati-*` of its own. Don't edit the package for one site's sake.
+- A new section on a page needs a `key` no other section there has, and keeps it for good: it's how Koati finds it.
+
 ## Updating from the starter
 
 When somebody asks you to bring this site up to date with the starter, read `CHANGELOG.md` here and the one at https://github.com/heyderekj/koati-site-starter. Make each entry this site doesn't have yet on one branch, and open one pull request that lists them. Keep this site's words, pages and tokens; they're the company's. Then add those entries to this `CHANGELOG.md` in the same pull request. Koati doesn't make these updates — the update is yours to make and a person's to merge.
@@ -55,7 +66,7 @@ Sites made from this starter can carry [Outboard](https://github.com/nocodesuppl
 ## Where things are
 
 - Words: `src/content/pages/*.md`, one file per page (in the Next.js version, `next/content/pages/*.md`, with the page at `next/app/[[...slug]]/page.tsx` and the words file at `next/app/.well-known/koati-content.json/route.ts`). The frontmatter holds the parts people point at — `heading`, `lede`, `cta`.
-- The page: `src/pages/[...slug].astro`, built from Mast's parts. The layout and Koati's one line: `src/layouts/Base.astro`, `src/lib/koati.ts`.
+- The page: `src/pages/[...slug].astro`, built from Mast's parts, then the page's sections (§ Sections). The layout and Koati's one line: `src/layouts/Base.astro`, `src/lib/koati.ts`.
 - The brand: `brand/DESIGN.md` (the map), `brand/tokens.json`, `brand/rules.json`, `brand/parts.json` (the parts), and the same values as CSS in `src/styles/tokens.css`. Mast's theme, pointed at them: `src/styles/theme.css`.
 - The brand check: `scripts/brand-check.mjs` (`npm run brand-check`; `npm test` checks it), run on each pull request by `.github/workflows/brand-check.yml`.
 - `data-koati-src="file:line"` on an element says where its words live. Keep it on anything you add that people will want to point at.

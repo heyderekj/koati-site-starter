@@ -2,6 +2,16 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-23 — Pages made of sections
+
+- `src/components/sections/`: five sections built from Mast's parts (Points, Side by side, Quote, Questions, Invite), each listed in `brand/parts.json`. A page's `sections`, in its frontmatter, says which it has and holds their copy; `src/pages/[...slug].astro` draws them under the page's heading and body. A page without `sections` is as it was.
+- `packages/koati-astro`: an Astro integration, `koati()` in `astro.config.mjs`. It reads what each section takes from its `interface Props`, lists them in `/.well-known/koati-parts.json`, draws each one under `/.well-known/koati-parts/` when the site is built, and marks which element shows which property. Nothing on the live site answers to anything sent to it.
+- `src/content.config.ts`: pages come from Sanity instead of files when `SANITY_PROJECT_ID` is set (`README.md` § Pages in Sanity). The editorial pilot is unchanged.
+- `scripts/brand-check.mjs`: the word rules reach the copy in `sections`.
+- `AGENTS.md` § Sections: how to make one that people can change from Koati.
+- Not yet: Koati's Content view doesn't list the copy in a file's `sections`; it reads them on the page.
+- To bring it in: copy `packages/koati-astro`, add `"koati-astro": "file:packages/koati-astro"` to `dependencies` and `koati()` to `integrations`, take the `sections` lines in `src/content.config.ts` and the page, and the brand check's change. Then make this site's own sections, or copy the ones it can use.
+
 ## 2026-12-18 — Comments don't rebuild the site
 
 - `netlify.toml`: `ignore` skips a build when a commit only touches `outboard/`. Outboard online commits each comment to `main`, and without it every comment rebuilt the live site. This is the line Outboard's `doctor` gives from 0.1.9.

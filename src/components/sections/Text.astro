@@ -1,0 +1,22 @@
+---
+import type { RichText } from 'koati-astro/rich';
+import { Col, Row, Section } from '@nocodesupplyco/mast-astro';
+
+interface Props {
+    heading?: string;
+    body: RichText;
+    layout?: 'beneath' | 'beside';
+    tone?: 'base' | 'alt';
+}
+
+const { heading, body, layout = 'beneath', tone = 'base' } = Astro.props;
+---
+
+<Section theme={tone}>
+    <Row justify={layout === 'beside' ? 'between' : 'start'}>
+        {heading && <Col size={layout === 'beside' ? 4 : 12}><h2>{heading}</h2></Col>}
+        <Col size={layout === 'beside' ? 7 : 8}>
+            <div class="rich-text" set:html={body} />
+        </Col>
+    </Row>
+</Section>

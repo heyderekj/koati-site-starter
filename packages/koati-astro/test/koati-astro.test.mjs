@@ -8,6 +8,7 @@ import { build } from 'astro';
 import { looksOf, standIns } from '../looks.mjs';
 import { mark, wrap } from '../marks.mjs';
 import { listed, propsOf } from '../props.mjs';
+import { toHtml } from '../rich.mjs';
 import { plain, sanityPages } from '../sanity.mjs';
 
 const PART = `
@@ -48,6 +49,32 @@ test('copy only where a string can be saved, and a choice only when that’s all
     const code = "interface Props { heading: string | null, layout?: 'a, b' | 'c', onClose: () => void, tags: string[], cta: { label: string; look: 'solid' | 'quiet' }, groups: { title: string; links: { label: string }[] }[]; href: string | URL }";
 
     assert.deepEqual(listed(propsOf(code)), { heading: 'text', 'layout?': ['a, b', 'c'], onClose: 'other', tags: 'other', cta: 'other', groups: [{ title: 'text', links: 'other' }], href: 'link' });
+});
+
+test('formatted text is a kind of its own', () => {
+    assert.deepEqual(listed(propsOf('interface Props { body: RichText; note?: RichText | undefined; more: RichText[]; items: { answer: RichText }[] }')), { body: 'rich', 'note?': 'rich', more: 'other', items: [{ answer: 'rich' }] });
+});
+
+const block = (children, more = {}) => ({ _type: 'block', children: children.map((one) => (typeof one === 'string' ? { _type: 'span', text: one } : { _type: 'span', ...one })), ...more });
+
+test('Sanity’s formatted text is HTML, every word escaped and no link to a script', () => {
+    const link = (href) => block([{ text: 'Go', marks: ['l'] }], { markDefs: [{ _key: 'l', _type: 'link', href }] });
+
+    assert.equal(toHtml([block(['Why'], { style: 'h2' }), block(['It <b>holds</b> ', { text: 'a "lot"', marks: ['strong', 'em'] }, '\nand more'])]), '<h2>Why</h2><p>It &lt;b&gt;holds&lt;/b&gt; <strong><em>a &quot;lot&quot;</em></strong><br>and more</p>');
+    assert.equal(toHtml([link('/a?b=1&c="d"')]), '<p><a href="/a?b=1&amp;c=&quot;d&quot;">Go</a></p>');
+    for (const href of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', '//evil.test', undefined]) assert.equal(toHtml([link(href)]), '<p>Go</p>');
+    assert.equal(toHtml([block(['Said'], { style: 'lead' }), block([{ text: 'noted', marks: ['footnote'] }]), block([''])]), '<p>Said</p><p>noted</p>', 'What it doesn’t know keeps its words.');
+    assert.equal(toHtml([block(['a']), { _type: 'image', alt: 'A "bike"' }, { _type: 'embed' }], (one) => one._type === 'image' && '/b.jpg'), '<p>a</p><img src="/b.jpg" alt="A &quot;bike&quot;" loading="lazy">');
+});
+
+test('lists open and close where they should, one inside another too', () => {
+    const item = (words, listItem = 'bullet', level = 1) => block([words], { listItem, level });
+
+    assert.equal(
+        toHtml([item('a'), item('b'), item('b1', 'number', 2), item('b2', 'number', 2), item('c'), item('1', 'number'), block(['After'])]),
+        '<ul><li>a</li><li>b<ol><li>b1</li><li>b2</li></ol></li><li>c</li></ul><ol><li>1</li></ol><p>After</p>',
+    );
+    assert.equal(toHtml([item('deep', 'bullet', 3), item('up')]), '<ul><li>deep</li><li>up</li></ul>');
 });
 
 test('no two files are one on a Mac', () => {
@@ -136,6 +163,7 @@ test('a page says where each section is and which element shows what', () => {
 
     assert.match(page, /<!--koati:sections %C3%BCber\/uns sections--><!--koati:section a1 story-->/);
     assert.match(page, /<h2[^>]* data-koati-prop="heading">Tom &amp; &quot;Ann&quot; &lt;3&#39;s<\/h2>/);
+    assert.match(page, /<div[^>]* data-koati-prop="story"><p>It &amp; <strong>that<\/strong><\/p><ul><li>One<\/li><\/ul><\/div>/);
     assert.match(page, /As they put it: <!--koati:prop body-->It held\.<!--\/koati:prop-->/);
     assert.match(page, /<img src="\/a\.jpg" data-koati-prop-src="photo" alt="A bike" data-koati-prop-alt="photoAlt"/);
     assert.match(page, /<a href="\/next\?a=1&amp;b=2" data-koati-prop-href="href"/);
@@ -172,6 +200,7 @@ test('each part is listed, and drawn in every look it has', () => {
     const drawn = read('.well-known/koati-parts/story/index.html');
     assert.deepEqual([...drawn.matchAll(/data-koati-look="([^"]+)"/g)].map((m) => JSON.parse(m[1].replaceAll('&quot;', '"'))), [{ layout: 'narrow' }, { layout: 'wide' }]);
     assert.match(drawn, /<meta name="robots" content="noindex">/);
+    assert.match(drawn, /data-koati-prop="story"[^>]*><p>A few paragraphs/);
     assert.match(drawn, /data-koati-prop="heading"[^>]*>What happened next/);
     assert.match(drawn, /rel="stylesheet"|<style>/);
 });

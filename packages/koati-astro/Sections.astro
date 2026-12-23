@@ -30,7 +30,7 @@ const sections = of.flatMap((section, i) => {
     const found = parts[String(part)];
     if (!found) console.warn(`[koati-astro] No section called “${part}” (${page}). It’s left out of the page.`);
 
-    return found ? [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }] : [];
+    return found ? [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text', 'rich']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }] : [];
 });
 ---
 

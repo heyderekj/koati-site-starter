@@ -11,7 +11,7 @@ const { Part, name, props, sample } = parts[Astro.params.part!];
 const looks = looksOf(props);
 const values = { ...standIns(props), ...sample };
 const { wrapped, words } = wrap(values, props);
-const copy = wrap(values, props, ['text']).wrapped;
+const copy = wrap(values, props, ['text', 'rich']).wrapped;
 ---
 
 <!doctype html>

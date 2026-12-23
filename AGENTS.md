@@ -43,7 +43,7 @@ The pages are built from [Mast for Astro](https://github.com/nocodesupplyco/mast
 
 A page is its heading, then `sections`: a list where each one names its part and holds what that part takes. In a file that's the page's frontmatter; on a site whose pages are in Sanity it's the document's `sections`, and a change to it is made there, by Koati, never here.
 
-- A part is one file in `src/components/sections/`, listed in `brand/parts.json`. Its `interface Props` is what Koati offers people, so write each property the way a person would say it: `heading`, `button`, `layout?: 'left' | 'centered'`. Text, a link, a picture, a choice, a switch and a list of those are what Koati has controls for.
+- A part is one file in `src/components/sections/`, listed in `brand/parts.json`. Its `interface Props` is what Koati offers people, so write each property the way a person would say it: `heading`, `button`, `layout?: 'left' | 'centered'`. Text, formatted text (`RichText`, drawn with `set:html`), a link, a picture, a choice, a switch and a list of those are what Koati has controls for.
 - Every property that isn't needed has to look right left out: `{lede && <p>…</p>}`, never an empty paragraph.
 - Show copy as it was written. A heading put in capitals is CSS, not `toUpperCase()`, or Koati can't tell which element shows it.
 - A choice changes the layout or the tone, from what the brand has. Never a free color, size or CSS property.

@@ -20,12 +20,13 @@ const RULES = [
     { id: 'lines', kind: 'max_lines', value: 2, width: 'phone', reach: 'kind', element_kind: 'Heading', says: 'Headings: at most 2 lines at phone width' },
 ];
 
-/** The starter, with these files written over it. */
+/** The starter, with these files written over it. Its own sections are only there when its own list of parts is. */
 function site(files = {}, rules = RULES) {
     const dir = mkdtempSync(join(tmpdir(), 'brand-check-'));
     made.push(dir);
     cpSync(starter, dir, { recursive: true, filter: (src) => !/node_modules|\.git$|[\\/]dist/.test(src) });
     writeFileSync(join(dir, 'brand/rules.json'), JSON.stringify({ agreed: '2026-11-27', rules }));
+    if (files['brand/parts.json']) rmSync(join(dir, 'src/components/sections'), { recursive: true });
     for (const [file, text] of Object.entries(files)) {
         if (text === null) {
             rmSync(join(dir, file), { force: true });
@@ -97,6 +98,16 @@ test('the words on a page, by the part they are', () => {
         ],
         'the description is not on the page, and the button rule reaches only the button',
     );
+});
+
+test('the words in a page’s sections, every one of them', () => {
+    const page = ['---', 'title: Us', 'sections:', '    - part: points', '      heading: Our artisanal bread', '      items:', '          - title: Rye', '            body: Buy it!', '    - part: invite', '      button: Come and say hello to all of us', '      href: /artisanal', '---', ''].join('\n');
+
+    assert.deepEqual(whats(site({ 'src/content/pages/index.md': page })), [
+        'src/content/pages/index.md:5 A section\'s heading: “Our artisanal bread”',
+        'src/content/pages/index.md:8 A section\'s body: “Buy it!”',
+        'src/content/pages/index.md:10 A section\'s button: “Come and say hello to all of us”',
+    ]);
 });
 
 test('tokens.css has to say what tokens.json says', () => {

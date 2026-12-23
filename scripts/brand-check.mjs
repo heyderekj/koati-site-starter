@@ -258,18 +258,25 @@ function shorthandFamilies(value) {
 /**
  * The frontmatter of a page, as `key` or `parent.key` to its words and line.
  * Enough YAML for a page: keys, one level of nesting, quoted words and
- * `|` or `>` blocks. Lists are left out; nothing a page shows is one.
+ * `|` or `>` blocks. `all` has every one in order, lists too: a page's
+ * sections are a list, so the same key comes up once a section.
  */
 export function frontmatter(text) {
     const lines = text.split('\n');
-    if (lines[0].trim() !== '---') return { fields: {}, bodyFrom: 0 };
+    if (lines[0].trim() !== '---') return { fields: {}, all: [], bodyFrom: 0 };
     const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
-    if (end < 0) return { fields: {}, bodyFrom: 0 };
+    if (end < 0) return { fields: {}, all: [], bodyFrom: 0 };
 
     const fields = {};
+    const all = [];
+    const keep = (key, found, listed) => {
+        all.push({ key, ...found });
+        if (!listed) fields[key] = found;
+    };
     const parents = [];
     for (let i = 1; i < end; i++) {
-        const m = lines[i].match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
+        const listed = /^\s*-\s/.test(lines[i]);
+        const m = lines[i].replace(/^(\s*)-(?=\s)/, '$1 ').match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
         if (!m) continue;
         const indent = m[1].length;
         while (parents.length && parents[parents.length - 1].indent >= indent) parents.pop();
@@ -283,15 +290,15 @@ export function frontmatter(text) {
         if (/^[|>][-+]?$/.test(raw.trim())) {
             const block = [];
             while (i + 1 < end && (lines[i + 1].trim() === '' || lines[i + 1].match(/^\s*/)[0].length > indent)) block.push(lines[++i].trim());
-            fields[key] = { text: raw.startsWith('>') ? block.join(' ') : block.join('\n'), line: i - block.length + 1 };
+            keep(key, { text: raw.startsWith('>') ? block.join(' ') : block.join('\n'), line: i - block.length + 1 }, listed);
             continue;
         }
         if (raw.startsWith('"')) raw = raw.replace(/^"((?:[^"\\]|\\.)*)".*$/, (_, s) => JSON.parse(`"${s}"`));
         else if (raw.startsWith("'")) raw = raw.replace(/^'((?:[^']|'')*)'.*$/, (_, s) => s.replace(/''/g, "'"));
         else raw = raw.replace(/\s+#.*$/, '');
-        fields[key] = { text: raw, line: i + 1 };
+        keep(key, { text: raw, line: i + 1 }, listed);
     }
-    return { fields, bodyFrom: end + 1 };
+    return { fields, all, bodyFrom: end + 1 };
 }
 
 /** A page's body as the parts a reader sees: headings, list items, paragraphs. */
@@ -331,6 +338,25 @@ export function bodyParts(lines, from) {
     }
     close();
     return parts;
+}
+
+/** What a section's fields are on the page, by what they're called. The ones that hold no words anybody reads are left out. */
+const SECTION_FIELDS = [
+    [/^(part|key|href|image|photo|layout|tone|shape|size)$/, null],
+    [/^(heading|title|question)$/, ['Heading']],
+    [/^button$/, ['Button']],
+    [/./, ['Paragraph']],
+];
+
+/** The words in a page's `sections`, each as the kind of part it is. */
+export function sectionParts(all) {
+    return all
+        .filter((f) => f.key.startsWith('sections.'))
+        .flatMap((f) => {
+            const name = f.key.split('.').pop();
+            const kinds = SECTION_FIELDS.find(([called]) => called.test(name))[1];
+            return kinds ? [{ text: f.text, line: f.line, kinds, what: `A section's ${name}` }] : [];
+        });
 }
 
 /** Words cut to fit on one line of the report. */
@@ -516,9 +542,10 @@ export function checkRepository(root) {
     if (wordRules.length) {
         for (const file of pages) {
             const text = readFileSync(join(root, file), 'utf8');
-            const { fields, bodyFrom } = frontmatter(text);
+            const { fields, all, bodyFrom } = frontmatter(text);
             const parts = [
                 ...Object.entries(FIELDS).flatMap(([key, f]) => (fields[key] ? [{ ...fields[key], kinds: f.kinds, what: f.name }] : [])),
+                ...sectionParts(all),
                 ...bodyParts(text.split('\n'), bodyFrom),
             ];
             for (const part of parts) {

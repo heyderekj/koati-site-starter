@@ -1,0 +1,29 @@
+---
+interface Props {
+    heading: string;
+    body?: string;
+    photo?: string;
+    photoAlt?: string;
+    href?: string;
+    items?: { title: string }[];
+    layout?:
+        | 'wide'
+        | 'narrow';
+}
+export const sample = { heading: 'What happened next' };
+const { heading, body, photo, photoAlt, href, items = [], layout = 'narrow' } = Astro.props;
+---
+
+<section class={layout} data-odd="a > b">
+    <h2>{heading}</h2>
+    {body && <p>As they put it: {body}</p>}
+    {photo && <img src={photo} alt={photoAlt} />}
+    {href && <a href={href}>Read it</a>}
+    <ul>{items.map((item) => <li>{item.title}</li>)}</ul>
+</section>
+<style>
+    h2 { letter-spacing: 0; }
+</style>
+<script>
+    console.log('story');
+</script>

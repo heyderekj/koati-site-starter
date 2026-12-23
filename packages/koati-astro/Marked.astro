@@ -1,0 +1,11 @@
+---
+/** A section, with the elements that show its properties marked (`marks.mjs`). */
+import { mark } from './marks.mjs';
+
+const { words } = Astro.props;
+const plain = await Astro.slots.render('plain');
+// Marks are only ever extra: a section that can't be drawn with them goes without.
+const wrapped = await Astro.slots.render('wrapped').catch(() => '');
+---
+
+<Fragment set:html={mark(plain, wrapped, words)} />

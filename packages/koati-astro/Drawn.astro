@@ -1,0 +1,10 @@
+---
+/** One look. A section that can't be drawn with stand-in copy is left out: it never stops the site's build. */
+import { mark } from './marks.mjs';
+
+const { look, words } = Astro.props;
+const plain = await Astro.slots.render('plain').catch(() => null);
+const wrapped = await Astro.slots.render('wrapped').catch(() => '');
+---
+
+{plain !== null && <div data-koati-look={JSON.stringify(look)} set:html={mark(plain, wrapped, words)} />}

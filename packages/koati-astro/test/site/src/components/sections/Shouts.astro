@@ -1,0 +1,10 @@
+---
+interface Props {
+    heading: string;
+    /** Used to look something up, so a mark in it would break it. */
+    body: string;
+}
+const { heading, body } = Astro.props;
+---
+
+<h2>{heading.toUpperCase()}</h2><p title={encodeURIComponent(body)}>{body}</p>

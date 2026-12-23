@@ -8,7 +8,7 @@ import { build } from 'astro';
 import { looksOf, standIns } from '../looks.mjs';
 import { mark, wrap } from '../marks.mjs';
 import { listed, propsOf } from '../props.mjs';
-import { toHtml } from '../rich.mjs';
+import { drawable, toHtml } from '../rich.mjs';
 import { plain, sanityPages } from '../sanity.mjs';
 
 const PART = `
@@ -64,7 +64,20 @@ test('Sanity’s formatted text is HTML, every word escaped and no link to a scr
     assert.equal(toHtml([link('/a?b=1&c="d"')]), '<p><a href="/a?b=1&amp;c=&quot;d&quot;">Go</a></p>');
     for (const href of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', '//evil.test', undefined]) assert.equal(toHtml([link(href)]), '<p>Go</p>');
     assert.equal(toHtml([block(['Said'], { style: 'lead' }), block([{ text: 'noted', marks: ['footnote'] }]), block([''])]), '<p>Said</p><p>noted</p>', 'What it doesn’t know keeps its words.');
-    assert.equal(toHtml([block(['a']), { _type: 'image', alt: 'A "bike"' }, { _type: 'embed' }], (one) => one._type === 'image' && '/b.jpg'), '<p>a</p><img src="/b.jpg" alt="A &quot;bike&quot;" loading="lazy">');
+    assert.equal(toHtml([block(['a']), { _type: 'image', src: '/b.jpg', alt: 'A "bike"' }, { _type: 'embed' }]), '<p>a</p><img src="/b.jpg" alt="A &quot;bike&quot;" loading="lazy">');
+});
+
+test('it’s HTML by what the property is, not by what’s in it', () => {
+    const props = propsOf('interface Props { body: RichText; heading: string; items: { answer: RichText }[] }');
+    const at = { projectId: 'a', dataset: 'b' };
+    const drawn = (values, sanity = true) => drawable(plain(values, at), props, sanity);
+
+    assert.deepEqual(drawn({ body: [{ _type: 'embed', url: 'x' }], heading: 'a <b>' }), { body: undefined, heading: 'a <b>' });
+    assert.equal(drawn({ body: [{ _type: 'image', asset: { _ref: 'image-c-1x1-png' } }] }).body, '<img src="https://cdn.sanity.io/images/a/b/c-1x1.png" alt="" loading="lazy">');
+    assert.equal(drawn({ body: [block(['a']), { _type: 'image', alt: 'Bike', asset: { _ref: 'image-c-1x1-png' } }] }).body, '<p>a</p><img src="https://cdn.sanity.io/images/a/b/c-1x1.png" alt="Bike" loading="lazy">');
+    assert.deepEqual(drawn({ items: [{ answer: [block(['Yes'])] }] }), { items: [{ answer: '<p>Yes</p>' }] });
+    assert.equal(drawn({ body: 'a <b>' }).body, '<p>a &lt;b&gt;</p>', 'A string in Sanity is words.');
+    assert.equal(drawn({ body: '<p>a</p>' }, false).body, '<p>a</p>', 'In a file it’s the HTML it says.');
 });
 
 test('lists open and close where they should, one inside another too', () => {

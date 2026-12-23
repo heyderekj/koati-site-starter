@@ -8,6 +8,7 @@
 import { parts } from 'virtual:koati-astro/parts';
 import Marked from './Marked.astro';
 import { wrap, written } from './marks.mjs';
+import { drawable } from './rich.mjs';
 
 interface Props {
     /** The sections: `_type` or `part` names the part, `_key` or `key` the section, the rest is what the part takes. */
@@ -25,12 +26,15 @@ const note = (words: string) => `<!--${words}-->`;
 
 const sections = of.flatMap((section, i) => {
     // One without a key is its place in the list, hidden ones counted.
-    const { _type, _key, part = _type, key = _key ?? i, hidden, ...values } = section;
+    const { _type, _key, part = _type, key = _key ?? i, hidden, ...given } = section;
     if (hidden === true) return [];
     const found = parts[String(part)];
     if (!found) console.warn(`[koati-astro] No section called “${part}” (${page}). It’s left out of the page.`);
 
-    return found ? [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text', 'rich']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }] : [];
+    if (!found) return [];
+    const values = drawable(given, found.props, _type !== undefined);
+
+    return [{ ...found, ...wrap(values, found.props), copy: wrap(values, found.props, ['text', 'rich']).wrapped, values, open: `koati:section ${written(key)} ${written(part)}` }];
 });
 ---
 

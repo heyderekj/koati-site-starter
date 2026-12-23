@@ -12,8 +12,25 @@ const escaped = (words) => String(words ?? '').replace(/[&<>"]/g, (one) => ENTIT
 
 export const isBlocks = (value) => Array.isArray(value) && value.some((one) => one?._type === 'block');
 
-/** @param {(value: unknown) => string | undefined} [picture] where a picture among the blocks can be seen */
-export function toHtml(blocks, picture = () => undefined) {
+/**
+ * What a part takes, with each property that's formatted copy as HTML. A
+ * string from Sanity is words; one from a file is the HTML it says.
+ */
+export function drawable(values, props, sanity) {
+    return Object.fromEntries(
+        Object.entries(values).map(([name, value]) => {
+            const prop = props.find((one) => one.name === name);
+            if (prop?.kind === 'items' && Array.isArray(value)) return [name, value.map((item) => (item && typeof item === 'object' ? drawable(item, prop.item, sanity) : item))];
+            if (prop?.kind !== 'rich') return [name, value];
+            if (Array.isArray(value)) return [name, toHtml(value) || undefined];
+
+            return [name, sanity && typeof value === 'string' && value ? `<p>${escaped(value)}</p>` : value];
+        }),
+    );
+}
+
+/** A picture among the blocks is its address, or has it as `src`. */
+export function toHtml(blocks) {
     let html = '';
     /** The lists that are open, outermost first. */
     const open = [];
@@ -23,7 +40,7 @@ export function toHtml(blocks, picture = () => undefined) {
     for (const block of blocks) {
         if (block?._type !== 'block') {
             close(0);
-            const src = picture(block);
+            const src = typeof block === 'string' ? block : block?.src;
             if (src) html += `<img src="${escaped(src)}" alt="${escaped(block.alt)}" loading="lazy">`;
             else console.warn(`[koati-astro] “${block?._type}” in formatted text isn’t something this site draws. It’s left out.`);
             continue;

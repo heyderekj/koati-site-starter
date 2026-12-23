@@ -3,7 +3,7 @@
  * document of one type, its picture fields as addresses and its sections as
  * the parts take them.
  */
-import { isBlocks, toHtml } from './rich.mjs';
+import { isBlocks } from './rich.mjs';
 
 const VERSION = 'v2025-02-19';
 
@@ -51,9 +51,9 @@ function idOf(document) {
     return ['', 'home'].includes(slug) ? 'index' : slug;
 }
 
-/** What a part takes from what Sanity keeps: a picture is its address, formatted text is HTML, and a string is its words. */
+/** What a part takes from what Sanity keeps: a picture is its address and a string is its words. Formatted text stays blocks until a part that takes it is drawn. */
 export function plain(value, at) {
-    if (isBlocks(value)) return toHtml(value, (one) => (one?.asset?._ref ? imageUrl(one.asset._ref, at) : undefined)) || undefined;
+    if (isBlocks(value)) return value.map((one) => (one?.asset?._ref ? { ...one, src: imageUrl(one.asset._ref, at) } : one));
     if (Array.isArray(value)) return value.map((one) => plain(one, at));
     if (!value || typeof value !== 'object') return value ?? undefined;
     // One taken off leaves its `image` behind with nothing in it.

@@ -8,6 +8,10 @@
     "exports": {
         ".": "./index.mjs",
         "./Sections.astro": "./Sections.astro",
+        "./rich": {
+            "types": "./rich.d.ts",
+            "default": "./rich.mjs"
+        },
         "./sanity": "./sanity.mjs"
     },
     "peerDependencies": {

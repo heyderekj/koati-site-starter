@@ -1,8 +1,9 @@
 ---
 import Sections from '../../../../Sections.astro';
 
+const span = (...children: (string | object)[]) => ({ _type: 'block', children: children.map((one) => (typeof one === 'string' ? { text: one } : one)) });
 const sections = [
-    { _key: 'a1', _type: 'story', heading: `Tom & "Ann" <3's`, body: 'It held.', photo: '/a.jpg', photoAlt: 'A bike', href: '/next?a=1&b=2', items: [{ _key: 'i1', title: 'One' }, { _key: 'i2', title: '' }] },
+    { _key: 'a1', _type: 'story', heading: `Tom & "Ann" <3's`, body: 'It held.', story: [span('It & ', { text: 'that', marks: ['strong'] }), { ...span('One'), listItem: 'bullet' }], photo: '/a.jpg', photoAlt: 'A bike', href: '/next?a=1&b=2', items: [{ _key: 'i1', title: 'One' }, { _key: 'i2', title: '' }] },
     { _key: 'b2', _type: 'shouts', heading: 'Loud', body: 'Two words' },
     { _key: 'c3', _type: 'story', heading: 'Not yet', hidden: true },
     { _key: 'd4', _type: 'gone', heading: 'No part for this' },

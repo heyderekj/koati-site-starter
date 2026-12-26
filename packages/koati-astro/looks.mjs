@@ -36,6 +36,7 @@ export function standIn(prop) {
     if (prop.kind === 'image') return PICTURE;
     if (prop.kind === 'link') return '#';
     if (prop.kind === 'items') return [0, 1, 2].map((i) => ({ _key: String(i), ...standIns(prop.item) }));
+    if (prop.kind === 'rich') return '<p>A few paragraphs go here, with a <strong>word or two</strong> that matters.</p>';
     if (prop.kind !== 'text') return undefined;
     if (/alt$/i.test(prop.name)) return '';
     if (/button|cta|action/i.test(prop.name)) return 'A button';

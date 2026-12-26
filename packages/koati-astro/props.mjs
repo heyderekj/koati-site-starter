@@ -16,7 +16,7 @@ export const partOf = (file) => basename(file, '.astro').replace(/^[A-Z]+(?=[A-Z
 const NEVER = new Set(['class', 'className', 'id', 'style', 'children', 'as', 'tag']);
 
 /**
- * @typedef {{ name: string, kind: 'text'|'link'|'image'|'choice'|'toggle'|'items'|'other', needed: boolean, options?: string[], item?: Prop[], default?: string|boolean }} Prop
+ * @typedef {{ name: string, kind: 'text'|'rich'|'link'|'image'|'choice'|'toggle'|'items'|'other', needed: boolean, options?: string[], item?: Prop[], default?: string|boolean }} Prop
  */
 
 /** @returns {Prop[]} */
@@ -72,6 +72,7 @@ function typed(list, shapes, inside = false) {
 
             if (item && !inside) return { name, kind: 'items', needed, item: typed(item, shapes, true) };
             if (options.length > 1) return { name, kind: 'choice', needed, options };
+            if (/^RichText\b(?!\s*\[)/.test(type)) return { name, kind: 'rich', needed };
             if (/^boolean\b/.test(type)) return { name, kind: 'toggle', needed };
             if (/ImageMetadata/.test(type) || (string && /^(image|img|photo|picture|src|cover|poster)$|(Image|Photo|Picture|Src)$/.test(name))) return { name, kind: 'image', needed };
             if (string && /^(href|url|link|to)$|(Href|Url|Link)$/.test(name)) return { name, kind: 'link', needed };

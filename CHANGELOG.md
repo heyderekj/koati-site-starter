@@ -2,6 +2,12 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-23 — Formatted text in a section
+
+- `packages/koati-astro`: a property typed `RichText` (from `koati-astro/rich`) is formatted copy, and `koati-parts.json` lists it as `rich`. From Sanity it's the field's Portable Text as HTML: paragraphs, headings, quotes, lists, bold, italic, underline, strikethrough, code and links. Every word is escaped, and a link goes only where a link may.
+- `src/components/sections/Text.astro`: a section that uses it, listed in `brand/parts.json`.
+- To bring it in: copy `packages/koati-astro` and the section, and give any section of this site's own that needs it a `RichText` property drawn with `set:html`, in an element of its own.
+
 ## 2026-12-23 — Pages made of sections
 
 - `src/components/sections/`: five sections built from Mast's parts (Points, Side by side, Quote, Questions, Invite), each listed in `brand/parts.json`. A page's `sections`, in its frontmatter, says which it has and holds their copy; `src/pages/[...slug].astro` draws them under the page's heading and body. A page without `sections` is as it was.

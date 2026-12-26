@@ -28,7 +28,7 @@ export const written = (key) => encodeURIComponent(String(key ?? '')).replace(/[
  * The same properties with every value a person fills wrapped, and what each
  * one said, by its path (`heading`, `items.0.title`).
  */
-export function wrap(values, props, kinds = ['text', 'link', 'image'], path = '', words = {}) {
+export function wrap(values, props, kinds = ['text', 'rich', 'link', 'image'], path = '', words = {}) {
     const wrapped = Object.fromEntries(
         Object.entries(values).map(([name, value]) => {
             const prop = props.find((p) => p.name === name);
@@ -71,8 +71,8 @@ export function mark(plain, wrapped, words) {
 }
 
 function place(html, words) {
-    // Only where it shows what was written: a heading put in capitals isn't words anybody can edit there.
-    const shows = (path, shown) => words[path] === shown.replace(/&(amp|lt|gt|quot|#38|#39|#34);/g, (entity, name) => ENTITIES[name]);
+    // Only where it shows what was written, as copy or as HTML: a heading put in capitals isn't words anybody can edit there.
+    const shows = (path, shown) => words[path] === shown || words[path] === shown.replace(/&(amp|lt|gt|quot|#38|#39|#34);/g, (entity, name) => ENTITIES[name]);
 
     return html
         // All the words in an element: the element shows the property.

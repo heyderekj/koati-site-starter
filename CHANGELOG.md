@@ -2,6 +2,12 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-26 — Previews on Cloudflare
+
+- `wrangler.jsonc` and `next/wrangler.jsonc`: an empty `previews` block. Without it Cloudflare Workers Builds fails the preview of every pull request (`wrangler preview` asks for it), while the live site still builds.
+- `brand/parts.json`: the section "Questions, as a section" is called "Common questions".
+- To bring it in: add `"previews": {}` to `wrangler.jsonc` if the site is on Cloudflare, and rename the section if it's in this site's list.
+
 ## 2026-12-23 — Formatted text in a section
 
 - `packages/koati-astro`: a property typed `RichText` (from `koati-astro/rich`) is formatted copy, and `koati-parts.json` lists it as `rich`. From Sanity it's the field's Portable Text as HTML: paragraphs, headings, quotes, lists, bold, italic, underline, strikethrough, code and links. Every word is escaped, and a link goes only where a link may.

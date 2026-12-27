@@ -1,0 +1,30 @@
+{
+    "name": "koati-next",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Pages made of sections in Next.js, that Koati can add to, move and change.",
+    "license": "MIT",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "default": "./index.mjs"
+        },
+        "./rich": {
+            "types": "./rich.d.ts",
+            "default": "./rich.mjs"
+        },
+        "./payload": {
+            "types": "./payload.d.ts",
+            "default": "./payload.mjs"
+        },
+        "./sanity": {
+            "types": "./sanity.d.ts",
+            "default": "./sanity.mjs"
+        }
+    },
+    "peerDependencies": {
+        "next": ">=15",
+        "react": ">=19"
+    }
+}

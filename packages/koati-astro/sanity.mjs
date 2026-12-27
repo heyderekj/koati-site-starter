@@ -3,53 +3,40 @@
  * document of one type, its picture fields as addresses and its sections as
  * the parts take them.
  */
+import { collected, placed } from './pages.mjs';
 import { isBlocks } from './rich.mjs';
 
 const VERSION = 'v2025-02-19';
 
 /**
+ * Every published page, by its place on the site.
+ *
  * @param {{ projectId: string, dataset?: string, token?: string, type?: string }} from
- * @returns {import('astro/loaders').Loader}
+ * @returns {Promise<{ id: string, data: Record<string, any>, document: Record<string, any> }[]>}
  */
-export function sanityPages({ projectId, dataset = 'production', token, type = 'page' }) {
-    return {
-        name: 'koati-astro-sanity',
-        async load({ store, parseData, generateDigest, logger }) {
-            if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) throw new Error('That isn’t a Sanity project and dataset.');
+export async function readPages({ projectId, dataset = 'production', token, type = 'page' }, warn = console.warn) {
+    if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) throw new Error('That isn’t a Sanity project and dataset.');
 
-            const url = new URL(`https://${projectId}.api.sanity.io/${VERSION}/data/query/${dataset}`);
-            url.searchParams.set('query', '*[_type == $type]');
-            url.searchParams.set('$type', JSON.stringify(type));
-            url.searchParams.set('perspective', 'published');
-            const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(15000) });
-            if (!response.ok) throw new Error(`Sanity didn’t give the pages (${response.status}). Check the project, the dataset and, for a private dataset, the token.`);
+    const url = new URL(`https://${projectId}.api.sanity.io/${VERSION}/data/query/${dataset}`);
+    url.searchParams.set('query', '*[_type == $type]');
+    url.searchParams.set('$type', JSON.stringify(type));
+    url.searchParams.set('perspective', 'published');
+    // Next.js keeps what an address gave from one build to the next, so each build asks at its own. Sanity ignores it.
+    url.searchParams.set('$at', String(Date.now()));
+    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`Sanity didn’t give the pages (${response.status}). Check the project, the dataset and, for a private dataset, the token.`);
 
-            const at = new Map();
-            for (const document of (await response.json()).result) {
-                const id = idOf(document);
-                if (id === null) logger.warn(`“${document.title ?? document._id}” has no slug in Sanity, so it has no address. It’s left off the site.`);
-                else if (at.has(id)) throw new Error(`Two pages in Sanity have the same address, ${id === 'index' ? 'the front page' : `“/${id}”`}: ${at.get(id)._id} and ${document._id}. Change one’s slug.`);
-                else at.set(id, document);
-            }
-            const pages = await Promise.all(
-                [...at].map(async ([id, document]) => {
-                    const data = await parseData({ id, data: { ...plain(document, { projectId, dataset }), document: document._id } });
+    const at = placed((await response.json()).result, { cms: 'Sanity', slug: (one) => one.slug?.current, name: (one) => one._id, warn });
 
-                    return { id, data, digest: generateDigest(document) };
-                }),
-            );
-            store.clear();
-            pages.forEach((page) => store.set(page));
-        },
-    };
+    return [...at].map(([id, document]) => ({ id, data: { ...plain(document, { projectId, dataset }), document: document._id }, document }));
 }
 
-/** The page's place on the site from its slug; the home page is `index`, as it is in files. Null for one without a slug. */
-function idOf(document) {
-    const slug = document.slug?.current?.replace(/^\/+|\/+$/g, '') ?? null;
-
-    return ['', 'home'].includes(slug) ? 'index' : slug;
-}
+/**
+ * The same, as an Astro collection.
+ *
+ * @param {Parameters<typeof readPages>[0]} from
+ */
+export const sanityPages = (from) => collected('koati-astro-sanity', (warn) => readPages(from, warn));
 
 /** What a part takes from what Sanity keeps: a picture is its address and a string is its words. Formatted text stays blocks until a part that takes it is drawn. */
 export function plain(value, at) {

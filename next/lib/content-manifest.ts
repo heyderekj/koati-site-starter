@@ -39,7 +39,7 @@ export function manifestFor(pages: Page[], now: Date) {
                             FIELDS.flatMap((f) => {
                                 const text = f.read(page.data);
                                 if (typeof text !== 'string') return [];
-                                return [[f.slug, f.key ? { text, source: { file: page.filePath, key: f.key } } : { text }]];
+                                return [[f.slug, f.key && page.filePath ? { text, source: { file: page.filePath, key: f.key } } : { text }]];
                             }),
                         ),
                     })),

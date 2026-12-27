@@ -10,8 +10,8 @@ import { pages } from '@/lib/pages';
  */
 export const dynamic = 'force-static';
 
-export function GET() {
-    return new Response(JSON.stringify(manifestFor(pages(), new Date()), null, 2), {
+export async function GET() {
+    return new Response(JSON.stringify(manifestFor(await pages(), new Date()), null, 2), {
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
     });
 }

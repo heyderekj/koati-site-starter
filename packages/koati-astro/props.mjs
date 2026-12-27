@@ -7,10 +7,10 @@
  * so the two agree on what a part takes.
  */
 
-import { basename } from 'node:path';
+import { basename, extname } from 'node:path';
 
-/** `RiderQuote.astro` is `riderQuote`: what a section of it is called in a page, and its `_type` in Sanity. */
-export const partOf = (file) => basename(file, '.astro').replace(/^[A-Z]+(?=[A-Z][a-z]|$)|^[A-Z]/, (start) => start.toLowerCase());
+/** `RiderQuote.astro`, or `RiderQuote.tsx` in React, is `riderQuote`: what a section of it is called in a page, and its `_type` in Sanity. */
+export const partOf = (file) => basename(file, extname(file)).replace(/^[A-Z]+(?=[A-Z][a-z]|$)|^[A-Z]/, (start) => start.toLowerCase());
 
 /** Properties a section is placed with, never something a person fills. */
 const NEVER = new Set(['class', 'className', 'id', 'style', 'children', 'as', 'tag']);
@@ -81,9 +81,9 @@ function typed(list, shapes, inside = false) {
         });
 }
 
-/** What a property is when nobody sets it: `const { layout = 'split' } = Astro.props`. */
+/** What a property is when nobody sets it: `const { layout = 'split' } = Astro.props`, or `({ layout = 'split' }: Props)` in React. */
 function defaults(code) {
-    const taken = code.match(/(?:const|let)\s*\{([^}]*)\}\s*=\s*Astro\.props/)?.[1] ?? '';
+    const taken = (code.match(/(?:const|let)\s*\{([^}]*)\}\s*=\s*(?:Astro\.)?props\b/) ?? code.match(/\(\s*\{([^}]*)\}\s*:\s*\w*Props\b/))?.[1] ?? '';
 
     return new Map([...taken.matchAll(/(\w+)\s*(?::\s*\w+\s*)?=\s*(?:'([^']*)'|"([^"]*)"|(true|false))/g)].map((m) => [m[1], m[4] ? m[4] === 'true' : (m[2] ?? m[3])]));
 }

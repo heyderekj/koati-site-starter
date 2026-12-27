@@ -2,6 +2,20 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-27 — Pages in Payload
+
+- `packages/koati-astro/payload.mjs`, and the same file in `next/packages/koati-next`: pages come from Payload when `PAYLOAD_URL` is set, with their sections from a `blocks` field called `sections` or `layout`. `README.md` § Pages in Payload says what a page and its blocks need.
+- `packages/koati-astro/pages.mjs`: what Sanity and Payload share. `src/content.config.ts` and `src/pages/[...slug].astro` pass on `list`, the field the sections are in.
+- To bring it in: copy both packages' files and those two (in Next.js, `next/lib/pages.ts` and the page). Nothing changes on a site whose pages are in files or Sanity. It needs a Koati from 2026-12-27 or later.
+
+## 2026-12-27 — Pages made of sections, in Next.js
+
+- `next/packages/koati-next`: what `koati-astro` does, for the App Router. It lists the site's sections, draws each in every look it has, and marks which element shows which property, so Koati can build the page.
+- `next/components/sections/`: six sections, listed in `next/lib/sections.ts`. A page's `sections`, in its frontmatter, says which it has. A page without any is as it was.
+- `next/lib/pages.ts`: pages come from Sanity when `SANITY_PROJECT_ID` is set. `pages()` and `page()` are now async.
+- `packages/koati-astro`: `readPages` in `sanity.mjs`, shared with Next.js. Nothing to change on an Astro site.
+- To bring it in to a Next.js site: copy `packages/koati-next`, add it to `dependencies` and `transpilePackages`, copy the two routes in `app/.well-known/` and `lib/sections.ts`, and draw `<sections.Sections>` on the page. Then list this site's own sections. It needs a Koati from 2026-12-27 or later.
+
 ## 2026-12-26 — Previews on Cloudflare
 
 - `wrangler.jsonc` and `next/wrangler.jsonc`: an empty `previews` block. Without it Cloudflare Workers Builds fails the preview of every pull request (`wrangler preview` asks for it), while the live site still builds.

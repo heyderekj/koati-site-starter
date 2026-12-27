@@ -12,6 +12,7 @@
             "types": "./rich.d.ts",
             "default": "./rich.mjs"
         },
+        "./payload": "./payload.mjs",
         "./sanity": "./sanity.mjs"
     },
     "peerDependencies": {

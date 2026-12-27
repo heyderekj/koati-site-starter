@@ -60,7 +60,9 @@ export function plain(value, home) {
     if (isUpload(value)) return new URL(value.url, home).href;
 
     const { id, blockType, blockName, ...fields } = value;
-    const kept = Object.fromEntries(Object.entries(fields).map(([name, inside]) => [name, plain(inside, home)]));
+    const kept = Object.fromEntries(Object.entries(fields).map(([name, inside]) => [name, isRelated(inside) || (Array.isArray(inside) && inside.some(isDocument)) ? undefined : plain(inside, home)]));
+    // Payload gives a group nobody filled in as its fields, all empty.
+    if (id === undefined && !isBlock(value) && Object.values(kept).every((one) => one === undefined || one === '' || one === false)) return undefined;
     for (const [name, inside] of Object.entries(fields)) {
         if (isUpload(inside) && inside.alt && fields[`${name}Alt`] === undefined) kept[`${name}Alt`] = inside.alt;
     }
@@ -69,6 +71,10 @@ export function plain(value, home) {
 }
 
 const isUpload = (value) => typeof value?.url === 'string' && typeof value.mimeType === 'string';
+
+/** Another document, which can be a person with their email: never the page's to show. A row of a list has an id too, but no dates. */
+const isDocument = (value) => !isUpload(value) && (typeof value?.updatedAt === 'string' || typeof value?.relationTo === 'string');
+const isRelated = (value) => isDocument(value) || (!isUpload(value) && !Array.isArray(value) && value?.id !== undefined);
 
 /** Lexical's paragraphs as Sanity's blocks, which `rich.mjs` draws. */
 function blocks(nodes, home) {
@@ -97,7 +103,7 @@ function block(nodes = [], about) {
         all.flatMap((node) => {
             if (node.type === 'linebreak') return [{ _type: 'span', text: '\n', marks: link }];
             if (typeof node.text === 'string') return [{ _type: 'span', text: node.text, marks: [...link, ...Object.keys(FORMATS).filter((bit) => node.format & bit).map((bit) => FORMATS[bit])] }];
-            if (!['link', 'autolink'].includes(node.type) || typeof node.fields?.url !== 'string') return spans(node.children ?? [], link);
+            if (!['link', 'autolink'].includes(node.type) || node.fields?.linkType === 'internal' || typeof node.fields?.url !== 'string') return spans(node.children ?? [], link);
             markDefs.push({ _type: 'link', _key: `l${markDefs.length}`, href: node.fields.url });
 
             return spans(node.children, [markDefs.at(-1)._key]);

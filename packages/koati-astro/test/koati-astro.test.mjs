@@ -97,13 +97,13 @@ test('pages in Payload: published ones, their blocks as sections and formatted t
     const item = (...children) => ({ type: 'listitem', children });
     const body = { root: { type: 'root', children: [
         { type: 'heading', tag: 'h3', children: [text('A <b>')] },
-        { type: 'paragraph', children: [text('Hello '), text('you', 3), { type: 'linebreak' }, { type: 'link', fields: { url: '/about' }, children: [text('there')] }] },
+        { type: 'paragraph', children: [text('Hello '), text('you', 3), { type: 'linebreak' }, { type: 'link', fields: { url: '/about' }, children: [text('there')] }, { type: 'link', fields: { linkType: 'internal', url: 'https://', doc: { value: { id: 1 } } }, children: [text('.')] }] },
         { type: 'list', listType: 'bullet', children: [item(text('One')), item({ type: 'list', listType: 'number', children: [item(text('Deep'))] })] },
         { type: 'upload', value: photo },
     ] } };
     let asked;
     t.mock.method(globalThis, 'fetch', async (url, init) => ((asked = { url: String(url), init }), Response.json({ docs: [
-        { id: 1, slug: 'home', title: 'Home', _status: 'published', tags: [], layout: [{ id: 'a', blockType: 'sideBySide', blockName: null, heading: 'Side', image: photo, button: null, items: [{ id: 'i', title: 'T' }] }, { id: 'b', blockType: 'text', body }] },
+        { id: 1, slug: 'home', title: 'Home', _status: 'published', tags: [], layout: [{ id: 'a', blockType: 'sideBySide', blockName: null, heading: 'Side', image: photo, button: { label: null, href: null, newTab: false }, by: { id: 7, email: 'kim@example.com' }, also: [{ id: 8, email: 'lee@example.com', updatedAt: '2026-01-01' }], items: [{ id: 'i', title: 'T' }] }, { id: 'b', blockType: 'text', body }] },
         { id: 2, slug: 'draft', _status: 'draft' },
     ] })));
     const [page, ...rest] = await readPayload({ url: 'https://cms.example/api/', apiKey: 'k' });
@@ -112,10 +112,10 @@ test('pages in Payload: published ones, their blocks as sections and formatted t
     assert.match(asked.url, /^https:\/\/cms\.example\/api\/pages\?.*at=\d+/);
     assert.equal(asked.init.headers.Authorization, 'users API-Key k');
     assert.deepEqual([page.id, page.data.list, page.data.document], ['index', 'layout', 'payload/pages/1']);
-    assert.deepEqual(page.data.sections[0], { _type: 'sideBySide', _key: 'a', heading: 'Side', image: 'https://cms.example/api/media/file/a.png', imageAlt: 'A dot', button: undefined, items: [{ _key: 'i', title: 'T' }] });
+    assert.deepEqual(page.data.sections[0], { _type: 'sideBySide', _key: 'a', heading: 'Side', image: 'https://cms.example/api/media/file/a.png', imageAlt: 'A dot', button: undefined, by: undefined, also: undefined, items: [{ _key: 'i', title: 'T' }] });
     assert.equal(
         toHtml(page.data.sections[1].body),
-        '<h3>A &lt;b&gt;</h3><p>Hello <strong><em>you</em></strong><br><a href="/about">there</a></p><ul><li>One<ol><li>Deep</li></ol></li></ul><img src="https://cms.example/api/media/file/a.png" alt="A dot" loading="lazy">',
+        '<h3>A &lt;b&gt;</h3><p>Hello <strong><em>you</em></strong><br><a href="/about">there</a>.</p><ul><li>One<ol><li>Deep</li></ol></li></ul><img src="https://cms.example/api/media/file/a.png" alt="A dot" loading="lazy">',
     );
 });
 

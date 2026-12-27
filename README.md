@@ -59,6 +59,16 @@ The same pages can live in [Sanity](https://www.sanity.io) instead of files. Set
 
 The site reads Sanity when it's built, so have Sanity build it on publish: make a deploy hook on your host, then a webhook to it in Sanity under API.
 
+## Pages in Payload
+
+Or in [Payload](https://payloadcms.com). Set `PAYLOAD_URL` to its address where the site is built, `PAYLOAD_COLLECTION` if it isn't `pages`, and `PAYLOAD_API_KEY` if only its users may read the pages (`PAYLOAD_USERS` if those aren't in `users`). A page needs what it does in Sanity, with `slug` as a text field, and:
+
+- Its sections are a `blocks` field called `sections` or `layout`. A block's `slug` names the part (`sideBySide`), and its fields are the part's properties.
+- **Add a checkbox called `hidden` to each block** so Koati can hide a section. Payload leaves out a field a block doesn't have.
+- A picture is an `upload` field. The part gets its address as `image` and its alt text as `imageAlt`.
+
+The site reads Payload when it's built, so call your host's deploy hook from the collection's `afterChange`.
+
 ## Comment and edit on the page
 
 [Outboard](https://github.com/nocodesupplyco/outboard) comes with the starter: a small toolbar on the site itself where your team pins a comment to the thing they mean, changes copy in place, and gathers changes into a release with its own preview. Everything it keeps is a file in `outboard/` and every change is a commit, so Koati sees it the way it sees any other change to the repository.

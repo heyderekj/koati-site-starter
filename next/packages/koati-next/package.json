@@ -14,6 +14,10 @@
             "types": "./rich.d.ts",
             "default": "./rich.mjs"
         },
+        "./payload": {
+            "types": "./payload.d.ts",
+            "default": "./payload.mjs"
+        },
         "./sanity": {
             "types": "./sanity.d.ts",
             "default": "./sanity.mjs"

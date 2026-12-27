@@ -3,6 +3,7 @@
  * document of one type, its picture fields as addresses and its sections as
  * the parts take them.
  */
+import { collected, placed } from './pages.mjs';
 import { isBlocks } from './rich.mjs';
 
 const VERSION = 'v2025-02-19';
@@ -25,13 +26,7 @@ export async function readPages({ projectId, dataset = 'production', token, type
     const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`Sanity didn’t give the pages (${response.status}). Check the project, the dataset and, for a private dataset, the token.`);
 
-    const at = new Map();
-    for (const document of (await response.json()).result) {
-        const id = idOf(document);
-        if (id === null) warn(`“${document.title ?? document._id}” has no slug in Sanity, so it has no address. It’s left off the site.`);
-        else if (at.has(id)) throw new Error(`Two pages in Sanity have the same address, ${id === 'index' ? 'the front page' : `“/${id}”`}: ${at.get(id)._id} and ${document._id}. Change one’s slug.`);
-        else at.set(id, document);
-    }
+    const at = placed((await response.json()).result, { cms: 'Sanity', slug: (one) => one.slug?.current, name: (one) => one._id, warn });
 
     return [...at].map(([id, document]) => ({ id, data: { ...plain(document, { projectId, dataset }), document: document._id }, document }));
 }
@@ -40,27 +35,8 @@ export async function readPages({ projectId, dataset = 'production', token, type
  * The same, as an Astro collection.
  *
  * @param {Parameters<typeof readPages>[0]} from
- * @returns {import('astro/loaders').Loader}
  */
-export function sanityPages(from) {
-    return {
-        name: 'koati-astro-sanity',
-        async load({ store, parseData, generateDigest, logger }) {
-            const pages = await Promise.all(
-                (await readPages(from, (says) => logger.warn(says))).map(async ({ id, data, document }) => ({ id, data: await parseData({ id, data }), digest: generateDigest(document) })),
-            );
-            store.clear();
-            pages.forEach((page) => store.set(page));
-        },
-    };
-}
-
-/** The page's place on the site from its slug; the home page is `index`, as it is in files. Null for one without a slug. */
-function idOf(document) {
-    const slug = document.slug?.current?.replace(/^\/+|\/+$/g, '') ?? null;
-
-    return ['', 'home'].includes(slug) ? 'index' : slug;
-}
+export const sanityPages = (from) => collected('koati-astro-sanity', (warn) => readPages(from, warn));
 
 /** What a part takes from what Sanity keeps: a picture is its address and a string is its words. Formatted text stays blocks until a part that takes it is drawn. */
 export function plain(value, at) {

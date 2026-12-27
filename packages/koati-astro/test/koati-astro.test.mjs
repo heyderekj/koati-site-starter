@@ -9,6 +9,7 @@ import { looksOf, standIns } from '../looks.mjs';
 import { mark, wrap } from '../marks.mjs';
 import { listed, partOf, propsOf } from '../props.mjs';
 import { drawable, toHtml } from '../rich.mjs';
+import { readPages as readPayload } from '../payload.mjs';
 import { plain, sanityPages } from '../sanity.mjs';
 
 const PART = `
@@ -90,8 +91,36 @@ test('lists open and close where they should, one inside another too', () => {
     assert.equal(toHtml([item('deep', 'bullet', 3), item('up')]), '<ul><li>deep</li><li>up</li></ul>');
 });
 
+test('pages in Payload: published ones, their blocks as sections and formatted text as blocks', async (t) => {
+    const text = (says, format = 0) => ({ type: 'text', text: says, format });
+    const photo = { id: 4, url: '/api/media/file/a.png', mimeType: 'image/png', alt: 'A dot' };
+    const item = (...children) => ({ type: 'listitem', children });
+    const body = { root: { type: 'root', children: [
+        { type: 'heading', tag: 'h3', children: [text('A <b>')] },
+        { type: 'paragraph', children: [text('Hello '), text('you', 3), { type: 'linebreak' }, { type: 'link', fields: { url: '/about' }, children: [text('there')] }] },
+        { type: 'list', listType: 'bullet', children: [item(text('One')), item({ type: 'list', listType: 'number', children: [item(text('Deep'))] })] },
+        { type: 'upload', value: photo },
+    ] } };
+    let asked;
+    t.mock.method(globalThis, 'fetch', async (url, init) => ((asked = { url: String(url), init }), Response.json({ docs: [
+        { id: 1, slug: 'home', title: 'Home', _status: 'published', tags: [], layout: [{ id: 'a', blockType: 'sideBySide', blockName: null, heading: 'Side', image: photo, button: null, items: [{ id: 'i', title: 'T' }] }, { id: 'b', blockType: 'text', body }] },
+        { id: 2, slug: 'draft', _status: 'draft' },
+    ] })));
+    const [page, ...rest] = await readPayload({ url: 'https://cms.example/api/', apiKey: 'k' });
+
+    assert.equal(rest.length, 0);
+    assert.match(asked.url, /^https:\/\/cms\.example\/api\/pages\?.*at=\d+/);
+    assert.equal(asked.init.headers.Authorization, 'users API-Key k');
+    assert.deepEqual([page.id, page.data.list, page.data.document], ['index', 'layout', 'payload/pages/1']);
+    assert.deepEqual(page.data.sections[0], { _type: 'sideBySide', _key: 'a', heading: 'Side', image: 'https://cms.example/api/media/file/a.png', imageAlt: 'A dot', button: undefined, items: [{ _key: 'i', title: 'T' }] });
+    assert.equal(
+        toHtml(page.data.sections[1].body),
+        '<h3>A &lt;b&gt;</h3><p>Hello <strong><em>you</em></strong><br><a href="/about">there</a></p><ul><li>One<ol><li>Deep</li></ol></li></ul><img src="https://cms.example/api/media/file/a.png" alt="A dot" loading="lazy">',
+    );
+});
+
 test('Next.js reads the same files: one changed here is copied there', () => {
-    for (const file of ['looks.mjs', 'props.mjs', 'rich.d.ts', 'rich.mjs', 'sanity.mjs']) {
+    for (const file of ['looks.mjs', 'pages.mjs', 'payload.mjs', 'props.mjs', 'rich.d.ts', 'rich.mjs', 'sanity.mjs']) {
         const [here, there] = ['..', '../../../next/packages/koati-next'].map((at) => readFileSync(new URL(`${at}/${file}`, import.meta.url), 'utf8'));
         assert.equal(there, here, `cp packages/koati-astro/${file} next/packages/koati-next/`);
     }

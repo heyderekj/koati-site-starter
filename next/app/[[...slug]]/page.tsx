@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
                 )}
             </header>
             {p.body.trim() && <div className="inside" dangerouslySetInnerHTML={{ __html: marked.parse(p.body, { async: false }) as string }} />}
-            <sections.Sections of={data.sections} page={data.document ?? p.id} />
+            <sections.Sections of={data.sections} page={data.document ?? p.id} list={data.list} />
         </main>
     );
 }

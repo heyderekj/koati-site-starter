@@ -30,9 +30,11 @@ A page is its heading and body, then its `sections`, in its file's frontmatter: 
 
 `packages/koati-next` does this. It adds no JavaScript to the site, and nothing on the live site answers to anything sent to it.
 
-## Pages in Sanity
+## Pages in Sanity or Payload
 
 Set `SANITY_PROJECT_ID` where the site is built, and pages come from [Sanity](https://www.sanity.io) instead of files, the same as in the Astro version: the repository's `README.md` § Pages in Sanity says what a page needs. The site reads Sanity when it's built, so have Sanity build it on publish.
+
+Or set `PAYLOAD_URL`, and they come from [Payload](https://payloadcms.com): § Pages in Payload there says what a page and its blocks need.
 
 ## Change it
 

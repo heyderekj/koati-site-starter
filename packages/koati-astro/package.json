@@ -1,0 +1,20 @@
+{
+    "name": "koati-astro",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Pages made of sections, that Koati can add to, move and change.",
+    "license": "MIT",
+    "exports": {
+        ".": "./index.mjs",
+        "./Sections.astro": "./Sections.astro",
+        "./rich": {
+            "types": "./rich.d.ts",
+            "default": "./rich.mjs"
+        },
+        "./sanity": "./sanity.mjs"
+    },
+    "peerDependencies": {
+        "astro": "^7.0.0"
+    }
+}

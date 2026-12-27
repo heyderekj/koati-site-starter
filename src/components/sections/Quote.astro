@@ -1,0 +1,25 @@
+---
+import { Col, Row, Section } from '@nocodesupplyco/mast-astro';
+
+interface Props {
+    quote: string;
+    name: string;
+    role?: string;
+    layout?: 'left' | 'centered';
+    size?: 'large' | 'quiet';
+    tone?: 'base' | 'alt';
+}
+
+const { quote, name, role, layout = 'left', size = 'large', tone = 'alt' } = Astro.props;
+---
+
+<Section theme={tone}>
+    <Row justify={layout === 'centered' ? 'center' : 'start'}>
+        <Col size={size === 'large' ? 10 : 8}>
+            <figure class={layout === 'centered' ? 'u-text-center' : undefined}>
+                <div role="blockquote" class={size === 'large' ? 'h2' : 'paragraph-xl'}>{quote}</div>
+                <figcaption class={layout === 'centered' ? undefined : 'u-text-left'}><strong>{name}</strong>{role && <span>, {role}</span>}</figcaption>
+            </figure>
+        </Col>
+    </Row>
+</Section>

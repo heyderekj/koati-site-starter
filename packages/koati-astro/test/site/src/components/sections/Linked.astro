@@ -1,0 +1,13 @@
+---
+interface Props {
+    heading: string;
+    note: string;
+    href: string;
+    icon: string;
+}
+const { heading, note, href, icon } = Astro.props;
+---
+
+<h2>{heading}</h2>
+<p><strong>Note</strong><br />{note}</p>
+<a {href} target={href.startsWith('http') ? '_blank' : undefined}><img src={icon} alt="" /> {note}</a>

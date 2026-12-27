@@ -12,7 +12,8 @@
  *   is one in `brand/tokens.json`.
  * - "Only the kit's type" (`kit_type`): every font family is one of the kit's.
  * - The word rules (`never`, `max_chars`, `no_exclamation`) on the words in
- *   `src/content/pages/`: the fields a page shows, and its body.
+ *   `src/content/pages/`: the fields a page shows, its sections, as each
+ *   one's own file says what's copy, and its body.
  * - The parts in `brand/parts.json`, when the site lists them: each one's
  *   file is there, and every component in `src/components/` is on the list.
  *
@@ -28,6 +29,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { partOf, propsOf } from '../packages/koati-astro/props.mjs';
 
 /**
  * The fields of a page that show on it, and what kind of part each one is on
@@ -258,23 +260,35 @@ function shorthandFamilies(value) {
 /**
  * The frontmatter of a page, as `key` or `parent.key` to its words and line.
  * Enough YAML for a page: keys, one level of nesting, quoted words and
- * `|` or `>` blocks. Lists are left out; nothing a page shows is one.
+ * `|` or `>` blocks. `all` has every one in order, lists too: a page's
+ * sections are a list, so the same key comes up once a section, and `nth`
+ * says which one it's in.
  */
 export function frontmatter(text) {
     const lines = text.split('\n');
-    if (lines[0].trim() !== '---') return { fields: {}, bodyFrom: 0 };
+    if (lines[0].trim() !== '---') return { fields: {}, all: [], bodyFrom: 0 };
     const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
-    if (end < 0) return { fields: {}, bodyFrom: 0 };
+    if (end < 0) return { fields: {}, all: [], bodyFrom: 0 };
 
     const fields = {};
+    const all = [];
+    let nth = -1;
+    const keep = (key, found, listed, bare) => {
+        all.push({ key, nth, bare, ...found });
+        if (!listed) fields[key] = found;
+    };
     const parents = [];
     for (let i = 1; i < end; i++) {
-        const m = lines[i].match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
+        const listed = /^\s*-\s/.test(lines[i]);
+        const line = lines[i].replace(/^(\s*)-(?=\s)/, '$1 ');
+        // One of a list may be only its words, with no key of its own.
+        const m = line.match(/^(\s*)([\w-]+)\s*:(?:\s+(.*))?$/) ?? (listed && line.match(/^(\s*)()(\S.*)$/));
         if (!m) continue;
         const indent = m[1].length;
         while (parents.length && parents[parents.length - 1].indent >= indent) parents.pop();
-        const key = [...parents.map((p) => p.key), m[2]].join('.');
-        let raw = m[3];
+        if (listed && parents.length === 1) nth++;
+        const key = [...parents.map((p) => p.key), m[2]].filter(Boolean).join('.');
+        let raw = m[3] ?? '';
 
         if (raw === '' || raw.startsWith('#')) {
             parents.push({ indent, key: m[2] });
@@ -283,15 +297,15 @@ export function frontmatter(text) {
         if (/^[|>][-+]?$/.test(raw.trim())) {
             const block = [];
             while (i + 1 < end && (lines[i + 1].trim() === '' || lines[i + 1].match(/^\s*/)[0].length > indent)) block.push(lines[++i].trim());
-            fields[key] = { text: raw.startsWith('>') ? block.join(' ') : block.join('\n'), line: i - block.length + 1 };
+            keep(key, { text: raw.startsWith('>') ? block.join(' ') : block.join('\n'), line: i - block.length + 1 }, listed, !m[2]);
             continue;
         }
         if (raw.startsWith('"')) raw = raw.replace(/^"((?:[^"\\]|\\.)*)".*$/, (_, s) => JSON.parse(`"${s}"`));
         else if (raw.startsWith("'")) raw = raw.replace(/^'((?:[^']|'')*)'.*$/, (_, s) => s.replace(/''/g, "'"));
         else raw = raw.replace(/\s+#.*$/, '');
-        fields[key] = { text: raw, line: i + 1 };
+        keep(key, { text: raw, line: i + 1 }, listed, !m[2]);
     }
-    return { fields, bodyFrom: end + 1 };
+    return { fields, all, bodyFrom: end + 1 };
 }
 
 /** A page's body as the parts a reader sees: headings, list items, paragraphs. */
@@ -331,6 +345,33 @@ export function bodyParts(lines, from) {
     }
     close();
     return parts;
+}
+
+/** What a section's copy is on the page, by what it's called. */
+const SECTION_COPY = [
+    [/^(heading|title|question)$/, 'Heading'],
+    [/^button$/, 'Button'],
+    [/./, 'Paragraph'],
+];
+
+/**
+ * The words in a page's `sections`, each as the kind of part it is.
+ *
+ * @param {Map<string, import('../packages/koati-astro/props.mjs').Prop[]>} takes what each part takes, from its own file
+ */
+export function sectionParts(all, takes) {
+    const inside = all.filter((f) => f.key.startsWith('sections.'));
+
+    return inside.flatMap(({ key, nth, text, line, bare }) => {
+        const part = inside.find((f) => f.nth === nth && f.key === 'sections.part')?.text;
+        const [, name, of] = key.split('.');
+        const prop = takes.get(part)?.find((p) => p.name === name);
+        const { kind } = (of ? prop?.item?.find((p) => p.name === of) : prop) ?? {};
+        // `points: string[]` is a list of copy, unless it's a list of addresses.
+        if (bare && kind === 'other' && !/^(\/|https?:)\S*$/.test(text)) return [{ text, line, kinds: ['List item'], what: `One of a section's ${name}` }];
+
+        return kind === 'text' ? [{ text, line, kinds: [SECTION_COPY.find(([called]) => called.test(of ?? name))[1]], what: `A section's ${of ?? name}` }] : [];
+    });
 }
 
 /** Words cut to fit on one line of the report. */
@@ -513,12 +554,14 @@ export function checkRepository(root) {
     // The words on each page.
     const pages = walk(join(root, 'src/content/pages'), root).filter((f) => /\.mdx?$/.test(f));
     const wordsBefore = problems.length;
+    const takes = new Map(walk(join(root, 'src/components/sections'), root).filter((f) => f.endsWith('.astro')).map((f) => [partOf(f), propsOf(readFileSync(join(root, f), 'utf8'))]));
     if (wordRules.length) {
         for (const file of pages) {
             const text = readFileSync(join(root, file), 'utf8');
-            const { fields, bodyFrom } = frontmatter(text);
+            const { fields, all, bodyFrom } = frontmatter(text);
             const parts = [
                 ...Object.entries(FIELDS).flatMap(([key, f]) => (fields[key] ? [{ ...fields[key], kinds: f.kinds, what: f.name }] : [])),
+                ...sectionParts(all, takes),
                 ...bodyParts(text.split('\n'), bodyFrom),
             ];
             for (const part of parts) {

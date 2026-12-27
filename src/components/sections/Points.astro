@@ -1,0 +1,57 @@
+---
+import { Card, CardBody, Col, ContentWrap, Divider, Row, Section, Spacer } from '@nocodesupplyco/mast-astro';
+
+interface Point {
+    title: string;
+    body: string;
+}
+
+interface Props {
+    heading: string;
+    lede?: string;
+    items: Point[];
+    /** Cards side by side, a ruled list, or the list beside its heading. */
+    layout?: 'cards' | 'list' | 'beside';
+    tone?: 'base' | 'alt';
+}
+
+const { heading, lede, items = [], layout = 'cards', tone = 'base' } = Astro.props;
+---
+
+<Section theme={tone}>
+    <Row justify="between">
+        <Col size={layout === 'beside' ? 5 : 8}>
+            <ContentWrap>
+                <h2>{heading}</h2>
+                {lede && <p class="paragraph-lg">{lede}</p>}
+            </ContentWrap>
+            {layout !== 'beside' && <Spacer size="md" />}
+        </Col>
+        <Col size={layout === 'beside' ? 6 : 12}>
+            {
+                layout === 'cards' ? (
+                    <Row>
+                        {items.map((item) => (
+                            <Col size={items.length % 3 === 0 ? 4 : 6}>
+                                <Card>
+                                    <CardBody>
+                                        <h3 class="h4">{item.title}</h3>
+                                        <p>{item.body}</p>
+                                    </CardBody>
+                                </Card>
+                            </Col>
+                        ))}
+                    </Row>
+                ) : (
+                    items.map((item) => (
+                        <div>
+                            <Divider size="sm" />
+                            <h3 class="h4">{item.title}</h3>
+                            <p>{item.body}</p>
+                        </div>
+                    ))
+                )
+            }
+        </Col>
+    </Row>
+</Section>

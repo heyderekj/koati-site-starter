@@ -1,0 +1,24 @@
+---
+import { Accordion, Col, Row, Section, Spacer } from '@nocodesupplyco/mast-astro';
+
+interface Props {
+    heading: string;
+    items: { question: string; answer: string }[];
+    layout?: 'beneath' | 'beside';
+    tone?: 'base' | 'alt';
+}
+
+const { heading, items = [], layout = 'beneath', tone = 'base' } = Astro.props;
+---
+
+<Section theme={tone}>
+    <Row justify="between">
+        <Col size={layout === 'beside' ? 4 : 12}>
+            <h2>{heading}</h2>
+            {layout === 'beneath' && <Spacer size="sm" />}
+        </Col>
+        <Col size={layout === 'beside' ? 7 : 8}>
+            {items.map((item) => <Accordion title={item.question}><p>{item.answer}</p></Accordion>)}
+        </Col>
+    </Row>
+</Section>

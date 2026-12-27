@@ -1,0 +1,9 @@
+---
+/** One look. A section that can't be drawn with stand-in copy is left out: it never stops the site's build. */
+import { draw } from './marks.mjs';
+
+const { look, words } = Astro.props;
+const drawn = await draw(Astro.slots, words).catch(() => null);
+---
+
+{drawn && <div data-koati-look={JSON.stringify(look)} set:html={drawn.html} />}

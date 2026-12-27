@@ -2,6 +2,28 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-26 — Previews on Cloudflare
+
+- `wrangler.jsonc` and `next/wrangler.jsonc`: an empty `previews` block. Without it Cloudflare Workers Builds fails the preview of every pull request (`wrangler preview` asks for it), while the live site still builds.
+- `brand/parts.json`: the section "Questions, as a section" is called "Common questions".
+- To bring it in: add `"previews": {}` to `wrangler.jsonc` if the site is on Cloudflare, and rename the section if it's in this site's list.
+
+## 2026-12-23 — Formatted text in a section
+
+- `packages/koati-astro`: a property typed `RichText` (from `koati-astro/rich`) is formatted copy, and `koati-parts.json` lists it as `rich`. From Sanity it's the field's Portable Text as HTML: paragraphs, headings, quotes, lists, bold, italic, underline, strikethrough, code and links. Every word is escaped, and a link goes only where a link may.
+- `src/components/sections/Text.astro`: a section that uses it, listed in `brand/parts.json`.
+- To bring it in: copy `packages/koati-astro` and the section, and give any section of this site's own that needs it a `RichText` property drawn with `set:html`, in an element of its own.
+
+## 2026-12-23 — Pages made of sections
+
+- `src/components/sections/`: five sections built from Mast's parts (Points, Side by side, Quote, Questions, Invite), each listed in `brand/parts.json`. A page's `sections`, in its frontmatter, says which it has and holds their copy; `src/pages/[...slug].astro` draws them under the page's heading and body. A page without `sections` is as it was.
+- `packages/koati-astro`: an Astro integration, `koati()` in `astro.config.mjs`. It reads what each section takes from its `interface Props`, lists them in `/.well-known/koati-parts.json`, draws each one under `/.well-known/koati-parts/` when the site is built, and marks which element shows which property. Nothing on the live site answers to anything sent to it.
+- `src/content.config.ts`: pages come from Sanity instead of files when `SANITY_PROJECT_ID` is set (`README.md` § Pages in Sanity). The editorial pilot is unchanged.
+- `scripts/brand-check.mjs`: the word rules reach the copy in `sections`.
+- `AGENTS.md` § Sections: how to make one that people can change from Koati.
+- Not yet: Koati's Content view doesn't list the copy in a file's `sections`; it reads them on the page.
+- To bring it in: copy `packages/koati-astro`, add `"koati-astro": "file:packages/koati-astro"` to `dependencies` and `koati()` to `integrations`, take the `sections` lines in `src/content.config.ts` and the page, and the brand check's change. Then make this site's own sections, or copy the ones it can use.
+
 ## 2026-12-22 — Koati's look on the toolbar
 
 - `outboard/mods/themes/koati/`: a theme for Outboard's toolbar in Koati's look (Figtree, white panels, near-black buttons, a release's color as its dot only). The font is in the folder with its license.

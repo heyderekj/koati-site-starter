@@ -8,10 +8,12 @@
         "dev": "next dev",
         "build": "next build",
         "start": "npx serve out",
+        "test": "node --test packages/koati-next/test/*.test.mjs",
         "deploy": "next build && wrangler deploy"
     },
     "dependencies": {
         "gray-matter": "^4.0.3",
+        "koati-next": "file:packages/koati-next",
         "marked": "^15.0.12",
         "next": "^15.5.4",
         "react": "^19.1.1",

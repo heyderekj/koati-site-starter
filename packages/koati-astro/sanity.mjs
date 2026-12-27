@@ -8,35 +8,46 @@ import { isBlocks } from './rich.mjs';
 const VERSION = 'v2025-02-19';
 
 /**
+ * Every published page, by its place on the site.
+ *
  * @param {{ projectId: string, dataset?: string, token?: string, type?: string }} from
+ * @returns {Promise<{ id: string, data: Record<string, any>, document: Record<string, any> }[]>}
+ */
+export async function readPages({ projectId, dataset = 'production', token, type = 'page' }, warn = console.warn) {
+    if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) throw new Error('That isn’t a Sanity project and dataset.');
+
+    const url = new URL(`https://${projectId}.api.sanity.io/${VERSION}/data/query/${dataset}`);
+    url.searchParams.set('query', '*[_type == $type]');
+    url.searchParams.set('$type', JSON.stringify(type));
+    url.searchParams.set('perspective', 'published');
+    // Next.js keeps what an address gave from one build to the next, so each build asks at its own. Sanity ignores it.
+    url.searchParams.set('$at', String(Date.now()));
+    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`Sanity didn’t give the pages (${response.status}). Check the project, the dataset and, for a private dataset, the token.`);
+
+    const at = new Map();
+    for (const document of (await response.json()).result) {
+        const id = idOf(document);
+        if (id === null) warn(`“${document.title ?? document._id}” has no slug in Sanity, so it has no address. It’s left off the site.`);
+        else if (at.has(id)) throw new Error(`Two pages in Sanity have the same address, ${id === 'index' ? 'the front page' : `“/${id}”`}: ${at.get(id)._id} and ${document._id}. Change one’s slug.`);
+        else at.set(id, document);
+    }
+
+    return [...at].map(([id, document]) => ({ id, data: { ...plain(document, { projectId, dataset }), document: document._id }, document }));
+}
+
+/**
+ * The same, as an Astro collection.
+ *
+ * @param {Parameters<typeof readPages>[0]} from
  * @returns {import('astro/loaders').Loader}
  */
-export function sanityPages({ projectId, dataset = 'production', token, type = 'page' }) {
+export function sanityPages(from) {
     return {
         name: 'koati-astro-sanity',
         async load({ store, parseData, generateDigest, logger }) {
-            if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) throw new Error('That isn’t a Sanity project and dataset.');
-
-            const url = new URL(`https://${projectId}.api.sanity.io/${VERSION}/data/query/${dataset}`);
-            url.searchParams.set('query', '*[_type == $type]');
-            url.searchParams.set('$type', JSON.stringify(type));
-            url.searchParams.set('perspective', 'published');
-            const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(15000) });
-            if (!response.ok) throw new Error(`Sanity didn’t give the pages (${response.status}). Check the project, the dataset and, for a private dataset, the token.`);
-
-            const at = new Map();
-            for (const document of (await response.json()).result) {
-                const id = idOf(document);
-                if (id === null) logger.warn(`“${document.title ?? document._id}” has no slug in Sanity, so it has no address. It’s left off the site.`);
-                else if (at.has(id)) throw new Error(`Two pages in Sanity have the same address, ${id === 'index' ? 'the front page' : `“/${id}”`}: ${at.get(id)._id} and ${document._id}. Change one’s slug.`);
-                else at.set(id, document);
-            }
             const pages = await Promise.all(
-                [...at].map(async ([id, document]) => {
-                    const data = await parseData({ id, data: { ...plain(document, { projectId, dataset }), document: document._id } });
-
-                    return { id, data, digest: generateDigest(document) };
-                }),
+                (await readPages(from, (says) => logger.warn(says))).map(async ({ id, data, document }) => ({ id, data: await parseData({ id, data }), digest: generateDigest(document) })),
             );
             store.clear();
             pages.forEach((page) => store.set(page));

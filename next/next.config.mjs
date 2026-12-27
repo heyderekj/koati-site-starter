@@ -7,4 +7,5 @@
 export default {
     output: 'export',
     trailingSlash: false,
+    transpilePackages: ['koati-next'],
 };

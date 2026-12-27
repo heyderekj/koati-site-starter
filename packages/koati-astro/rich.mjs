@@ -42,7 +42,7 @@ export function toHtml(blocks) {
             close(0);
             const src = typeof block === 'string' ? block : block?.src;
             if (src) html += `<img src="${escaped(src)}" alt="${escaped(block.alt)}" loading="lazy">`;
-            else console.warn(`[koati-astro] “${block?._type}” in formatted text isn’t something this site draws. It’s left out.`);
+            else console.warn(`[koati] “${block?._type}” in formatted text isn’t something this site draws. It’s left out.`);
             continue;
         }
         const words = spans(block);

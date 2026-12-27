@@ -46,6 +46,7 @@ A page is its heading, then `sections`: a list where each one names its part and
 - A part is one file in `src/components/sections/`, listed in `brand/parts.json`. Its `interface Props` is what Koati offers people, so write each property the way a person would say it: `heading`, `button`, `layout?: 'left' | 'centered'`. Text, formatted text (`RichText`, drawn with `set:html`), a link, a picture, a choice, a switch and a list of those are what Koati has controls for.
 - Every property that isn't needed has to look right left out: `{lede && <p>…</p>}`, never an empty paragraph.
 - Show copy as it was written. A heading put in capitals is CSS, not `toUpperCase()`, or Koati can't tell which element shows it.
+- In the Next.js version a part is `next/components/sections/Name.tsx`, also listed in `next/lib/sections.ts`, and `next/packages/koati-next` marks it. One with the same name as an Astro part shares its line in `brand/parts.json`; any other gets a line of its own. Formatted text is drawn with `dangerouslySetInnerHTML`, and each piece of copy needs an element of its own.
 - A choice changes the layout or the tone, from what the brand has. Never a free color, size or CSS property.
 - `packages/koati-astro` marks which element shows which property by itself, so a section needs no `data-koati-*` of its own. Don't edit the package for one site's sake.
 - A new section on a page needs a `key` no other section there has, and keeps it for good: it's how Koati finds it.

@@ -23,7 +23,7 @@ const writeSource = isPreview || env('KOATI_SOURCE') === 'always' || process.env
 
 /** Where a part's words live, as data-koati-src (`file:line`), so the assistant is handed the line a comment is about. Previews only by default. */
 export function src(page: Page, key: string): string | undefined {
-    if (!writeSource) return undefined;
+    if (!writeSource || !page.filePath) return undefined;
     const line = page.raw.split('\n').findIndex((l) => l.trimStart().startsWith(`${key}:`));
     return `${page.filePath}:${line >= 0 ? line + 1 : 1}`;
 }

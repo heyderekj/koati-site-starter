@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'astro';
 import { looksOf, standIns } from '../looks.mjs';
 import { mark, wrap } from '../marks.mjs';
-import { listed, propsOf } from '../props.mjs';
+import { listed, partOf, propsOf } from '../props.mjs';
 import { drawable, toHtml } from '../rich.mjs';
 import { plain, sanityPages } from '../sanity.mjs';
 
@@ -90,6 +90,15 @@ test('lists open and close where they should, one inside another too', () => {
     assert.equal(toHtml([item('deep', 'bullet', 3), item('up')]), '<ul><li>deep</li><li>up</li></ul>');
 });
 
+test('Next.js reads the same files: one changed here is copied there', () => {
+    for (const file of ['looks.mjs', 'props.mjs', 'rich.d.ts', 'rich.mjs', 'sanity.mjs']) {
+        const [here, there] = ['..', '../../../next/packages/koati-next'].map((at) => readFileSync(new URL(`${at}/${file}`, import.meta.url), 'utf8'));
+        assert.equal(there, here, `cp packages/koati-astro/${file} next/packages/koati-next/`);
+    }
+    const code = "interface Props { heading: string; layout?: 'left' | 'right'; wide?: boolean }\nexport default function RiderQuote({ heading, layout = 'right', wide = true }: Props) {";
+    assert.deepEqual([partOf('RiderQuote.tsx'), ...propsOf(code).map((p) => p.default)], ['riderQuote', undefined, 'right', true]);
+});
+
 test('no two files are one on a Mac', () => {
     const files = readdirSync(new URL('..', import.meta.url)).map((file) => file.toLowerCase());
 
@@ -141,6 +150,8 @@ test('Sanity’s documents become the pages, with pictures as addresses', async 
     assert.equal(store.get('about').document, 'page-1');
     assert.deepEqual(store.get('about').sections[0], { _key: 'a', _type: 'story', photo: 'https://cdn.sanity.io/images/abc123/production/abc-800x600.jpg', note: undefined });
     assert.match(asked.url, /^https:\/\/abc123\.api\.sanity\.io\/.*perspective=published/);
+    // Next.js would give the last build's answer to the same address.
+    assert.match(asked.url, /%24at=\d+/);
     assert.equal(asked.init.headers.Authorization, 'Bearer viewer');
     await assert.rejects(sanityPages({ projectId: 'evil.com/x' }).load({}), /isn’t a Sanity project/);
     assert.equal(plain({ asset: { _ref: 'file-x' } }, { projectId: 'a', dataset: 'b' }), undefined);

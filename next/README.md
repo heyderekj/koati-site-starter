@@ -19,8 +19,23 @@ Then, on GitHub, protect `main` so changes arrive as pull requests a person merg
 2. Set `NEXT_PUBLIC_KOATI_SITE` to it in your host's environment settings and deploy again.
 3. In the site's settings in Koati, connect the repository.
 
+## Pages made of sections
+
+A page is its heading and body, then its `sections`, in its file's frontmatter: each names its part and holds what that part takes. On a page like this, **Edit** in Koati adds, moves, hides and changes sections, and Publish merges the pull request it made.
+
+- **A section** is a component in `components/sections/`. Its `interface Props` says what people can change: a string is copy, a link or a picture by its name (`href`, `image`), a union of strings is a choice, a boolean a switch, `RichText` (from `koati-next/rich`) formatted copy, and an array of a shape a list. A new one also goes in `lib/sections.ts`, under its file's name with a small first letter.
+- **Give each piece of copy an element of its own.** `<p>{lede}</p>`, not `<p>As they said: {lede}</p>`, or Koati can't tell which element shows it. A section that cuts or rewrites its copy is drawn as it is, and the build says Koati can't point inside it.
+- **What runs in the browser** goes in a component of its own with `'use client'`, inside the section. A section that uses a hook itself, or is `'use client'`, can be moved, hidden and changed from its panel, but Koati can't tell which element shows which copy.
+- **Where Koati looks:** `/.well-known/koati-parts.json` lists the sections, and `/.well-known/koati-parts/` draws each one in every look it has. Both are made when the site is built.
+
+`packages/koati-next` does this. It adds no JavaScript to the site, and nothing on the live site answers to anything sent to it.
+
+## Pages in Sanity
+
+Set `SANITY_PROJECT_ID` where the site is built, and pages come from [Sanity](https://www.sanity.io) instead of files, the same as in the Astro version: the repository's `README.md` § Pages in Sanity says what a page needs. The site reads Sanity when it's built, so have Sanity build it on publish.
+
 ## Change it
 
-Edit `content/pages/*.md`, point at a part on the live page from Koati, or leave the card for your assistant: it reads `AGENTS.md` at the repository's root. If you move this app to the root of its own repository, change `CONTENT` in `lib/pages.ts` to `content/pages`, so Koati names the right file.
+Edit `content/pages/*.md`, point at a part on the live page from Koati, or leave the card for your assistant: it reads `AGENTS.md` at the repository's root. If you move this app to the root of its own repository, change `CONTENT` in `lib/pages.ts` to `content/pages` and take `root` out of `lib/sections.ts`, so Koati names the right files.
 
 `npm install`, then `npm run dev`.

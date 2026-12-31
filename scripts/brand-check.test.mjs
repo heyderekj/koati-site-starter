@@ -59,6 +59,28 @@ test('a color the kit has not got fails, with the closest one named', () => {
     assert.deepEqual(result.notes.map((n) => `${n.line} ${n.what}`), ['8 color: rgb(22 32 27)'], 'a kit color written out is worth a look, not a failure');
 });
 
+test('Tailwind’s classes are read, on a site that has it', () => {
+    const page = [
+        '<div class="bg-gray-100 hover:text-blue-600/50 text-[#3b82f6] text-[#16201b] w-[40px] bg-[var(--accent)]">',
+        '<p class="text-red-500 shadow-[0_1px_2px_#0e141e] font-[450] font-[\'Comic_Sans_MS\'] font-[var(--font)]">',
+        '',
+    ].join('\n');
+    const files = {
+        'src/layouts/Hero.astro': page,
+        'src/styles/extra.css': '@theme { --color-red-500: var(--accent); }\n.a { @apply bg-zinc-50; }\n',
+    };
+
+    assert.deepEqual(whats(site(files)), []);
+    assert.deepEqual(whats(site({ ...files, 'package.json': JSON.stringify({ dependencies: { '@nocodesupplyco/mast-astro': '1' }, devDependencies: { '@tailwindcss/vite': '4' } }) })).sort(), [
+        'src/layouts/Hero.astro:1 bg-gray-100',
+        'src/layouts/Hero.astro:1 text-[#3b82f6]',
+        'src/layouts/Hero.astro:1 text-blue-600',
+        "src/layouts/Hero.astro:2 font-['Comic_Sans_MS']",
+        'src/layouts/Hero.astro:2 shadow-[0_1px_2px_#0e141e]',
+        'src/styles/extra.css:2 bg-zinc-50',
+    ]);
+});
+
 test('without the rule, colors and type are not checked', () => {
     const result = site({ 'src/styles/extra.css': 'a { color: hotpink; font-family: "Comic Sans MS"; }\n' }, RULES.filter((r) => !r.kind.startsWith('kit_')));
     assert.deepEqual(whats(result), []);

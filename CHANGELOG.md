@@ -2,6 +2,11 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2026-12-31 — The brand check reads Tailwind
+
+- `scripts/brand-check.mjs`: on a site with Tailwind in its `package.json`, a class with a color or typeface the kit hasn't got fails like any other: `bg-gray-100`, `text-[#3b82f6]`, `font-['Inter']`. A palette name the site sets itself (`--color-gray-…`, or in `tailwind.config`) is left alone. Nothing changes on a site without Tailwind.
+- To bring it in: copy `scripts/brand-check.mjs` and its test.
+
 ## 2026-12-27 — Pages in Payload
 
 - `packages/koati-astro/payload.mjs`, and the same file in `next/packages/koati-next`: pages come from Payload when `PAYLOAD_URL` is set, with their sections from a `blocks` field called `sections` or `layout`. `README.md` § Pages in Payload says what a page and its blocks need.

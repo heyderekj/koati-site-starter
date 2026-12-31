@@ -9,7 +9,7 @@
  * It checks what `brand/rules.json` asks for, the rules the team set in Koati:
  *
  * - "Only the kit's colors" (`kit_colours`): every color written in `src/`
- *   is one in `brand/tokens.json`.
+ *   is one in `brand/tokens.json`, Tailwind's classes too when the site uses it.
  * - "Only the kit's type" (`kit_type`): every font family is one of the kit's.
  * - The word rules (`never`, `max_chars`, `no_exclamation`) on the words in
  *   `src/content/pages/`: the fields a page shows, its sections, as each
@@ -54,6 +54,10 @@ const PART = new Set(['.astro', '.tsx', '.jsx', '.vue', '.svelte']);
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong']);
 const KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer', 'caption', 'icon', 'menu', 'message-box', 'small-caption', 'status-bar']);
 const NOT_A_COLOR = new Set(['transparent', 'currentcolor', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'none']);
+
+/** A color from Tailwind's own palette, as a class: `bg-gray-100`, `hover:text-blue-600/50`. */
+const PALETTE =
+    /(?<=[\s:"'`])(?:bg|text|border(?:-[xytrblse])?|from|via|to|ring(?:-offset)?|outline|fill|stroke|decoration|divide|accent|caret|shadow|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)(?=[\s/"'`;])/g;
 
 /** Properties whose words can be a named color. Hex and rgb() are looked for everywhere. */
 const COLOR_PROPERTY = /^(--.*|color|background(-color)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|outline(-color)?|fill|stroke|(box|text)-shadow|text-decoration(-color)?|caret-color|accent-color|column-rule(-color)?|(stop|flood|lighting)-color|scrollbar-color)$/i;
@@ -166,6 +170,16 @@ function closest(rgb, colors) {
 const said = (c) => `${c.name ?? c.role ?? 'a color'} (${String(c.hex).toLowerCase()})${c.token ? `, var(${c.token})` : ''}`;
 
 // ——— Reading files
+
+/** Tailwind on this site, and the palette names it sets itself, which are its own business; null without Tailwind. */
+function tailwindIn(root, files) {
+    if (![...dependencies(root)].some((name) => name === 'tailwindcss' || name.startsWith('@tailwindcss/'))) return null;
+    const read = (names) => names.map((name) => readFileSync(join(root, name), 'utf8')).join('\n');
+    const config = read(readdirSync(root).filter((name) => /^tailwind\.config\.[cm]?[jt]s$/.test(name)));
+    const css = read(files.filter((f) => STYLESHEET.has(extname(f).toLowerCase())));
+
+    return { sets: (family) => css.includes(`--color-${family}-`) || new RegExp(`\\b${family}["']?\\s*:`).test(config) };
+}
 
 /** The packages package.json names, so a part can live in one (`@nocodesupplyco/mast-astro/components/Section.astro`) without installing it to check. */
 function dependencies(root) {
@@ -448,6 +462,7 @@ export function checkRepository(root) {
     }
 
     const files = walk(join(root, 'src'), root).filter((f) => f !== TOKENS_CSS);
+    const tailwind = tailwindIn(root, files);
     const colorProblems = [];
     const typeProblems = [];
 
@@ -486,6 +501,29 @@ export function checkRepository(root) {
                         if (bad) typeProblems.push({ file, line: line(at + d.at), what: `${d.property}: ${clip(d.value.trim())}`, why: bad });
                     }
                 }
+            }
+        }
+
+        // Tailwind's classes, wherever they're written.
+        if (tailwind && colorsRule) {
+            for (const m of text.matchAll(PALETTE)) {
+                if (!tailwind.sets(m[1])) {
+                    colorProblems.push({ file, line: line(m.index), what: m[0], why: "Tailwind's own color, not one of the kit's. Use one of brand/tokens.json." });
+                }
+            }
+            for (const m of text.matchAll(/[\w-]+-\[([^\]\s]+)\]/g)) {
+                for (const c of colorsIn('', m[1].replace(/_/g, ' '))) {
+                    const rgb = rgbOf(c.written);
+                    if (rgb && kit.colors.some((k) => String(k.rgb) === String(rgb))) continue;
+                    const near = rgb && closest(rgb, kit.colors);
+                    colorProblems.push({ file, line: line(m.index), what: m[0], why: `Not one of the kit's colors.${near ? ` Closest: ${said(near)}.` : ''}` });
+                }
+            }
+        }
+        if (tailwind && typeRule) {
+            for (const m of text.matchAll(/(?<![\w-])font-\[(?:family-name:)?['"]?([a-z][^\]'"(]*)['"]?[^\](]*\]/gi)) {
+                const bad = offKit(families(m[1].replace(/_/g, ' ')), kit.type);
+                if (bad) typeProblems.push({ file, line: line(m.index), what: m[0], why: bad });
             }
         }
 

@@ -5,6 +5,7 @@ import { looksOf, standIns } from './looks.mjs';
 import { draw, wrap, written } from './marks.mjs';
 import { listed, partOf, propsOf } from './props.mjs';
 import { drawable } from './rich.mjs';
+import { CSS, ways } from './screens.mjs';
 
 /**
  * Pages made of sections, that Koati can add to, move and change.
@@ -24,6 +25,8 @@ export default function koati({ parts, folder = 'components/sections', root = ''
 
         list: (drawn = '/.well-known/koati-parts') => ({
             version: 1,
+            // A section can have a layout of its own on a smaller screen, or be hidden there.
+            screens: true,
             parts: Object.entries(all()).map(([part, { name, file, use, props }]) => ({
                 part,
                 name,
@@ -37,26 +40,36 @@ export default function koati({ parts, folder = 'components/sections', root = ''
 
         async Sections({ of = [], page, list = 'sections' }) {
             const place = String(page).split('/').map(written).join('/');
+            let differs = false;
             const sections = await Promise.all(
                 // A page file with nothing under `sections:` gives null.
                 (of ?? []).map(async (section, i) => {
                     if (!section || typeof section !== 'object') return null;
                     // One without a key is its place in the list, hidden ones counted.
-                    const { _type, _key, part = _type, key = _key ?? i, hidden, ...given } = section;
-                    if (hidden === true) return null;
+                    const { _type, _key, part = _type, key = _key ?? i, ...given } = section;
                     const found = Object.hasOwn(parts, String(part)) ? all()[part] : null;
                     if (!found) {
+                        if (given.hidden === true) return null;
                         console.warn(`[koati] No section called “${part}” (${page}). It’s left out of the page.`);
                         return null;
                     }
-                    const { drawn, problem } = await marked(found, drawable(given, found.props, _type !== undefined), `${written(key)} ${written(part)}`);
-                    if (problem) console.warn(`[koati] ${found.name} ${problem}`);
+                    const names = `${written(key)} ${written(part)}`;
+                    const drawn = await Promise.all(
+                        ways(given, found.props).map(async ({ on, values }) => {
+                            const { drawn, problem } = await marked(found, drawable(values, found.props, _type !== undefined), on ? undefined : names);
+                            if (problem) console.warn(`[koati] ${found.name} ${problem}`);
+                            differs ||= on !== null;
 
-                    return createElement(Fragment, { key: String(key) }, drawn);
+                            // In an element that isn't there to the layout.
+                            return on ? createElement('div', { key: on, 'data-koati-section': names, 'data-koati-on': on, style: { display: 'contents' } }, drawn) : drawn;
+                        }),
+                    );
+
+                    return createElement(Fragment, { key: String(key) }, ...drawn);
                 }),
             );
 
-            return createElement(Fragment, null, ...sections, createElement('template', { 'data-koati-sections': `${place} ${written(list)}` }));
+            return createElement(Fragment, null, differs && createElement('style', { href: 'koati-screens', precedence: 'koati' }, CSS), ...sections, createElement('template', { 'data-koati-sections': `${place} ${written(list)}` }));
         },
 
         async Looks({ part }) {
@@ -70,6 +83,8 @@ export default function koati({ parts, folder = 'components/sections', root = ''
                     return failed ? null : createElement('div', { key: i, 'data-koati-look': JSON.stringify(look) }, drawn);
                 }),
             );
+
+            if (looks.includes(null)) console.warn(`[koati] ${found.name} can’t be drawn with stand-in copy, so Koati can’t show a new one. Give it copy of its own with \`export const sample\`.`);
 
             return createElement(Fragment, null, ...looks);
         },

@@ -10,6 +10,9 @@ const sections = [
     { _key: 'e5', _type: 'onlyReal', date: '2026-12-23' },
     { _type: 'linked', heading: 'Read more', note: 'It folds', href: 'https://example.com', icon: '/i.svg' },
     { _key: 'lösung nr. 1', _type: 'story', heading: 'Keys', items: [{ _key: 'a b.c', title: 'Any letters' }] },
+    { _key: 'p1', _type: 'pair', heading: 'Same on two', layout: 'wide', layoutOnMobile: 'narrow', onTablet: 'hidden', onMobile: 'shown' },
+    { _key: 'p2', _type: 'pair', heading: 'Only small', hidden: true, onTablet: 'shown' },
+    { _key: 'p3', _type: 'pair', heading: 'Says nothing new', layout: 'wide', layoutOnTablet: 'wide', layoutOnMobile: 'sideways' },
 ];
 ---
 

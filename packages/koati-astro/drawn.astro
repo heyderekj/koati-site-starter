@@ -11,6 +11,7 @@ const { Part, name, props, sample } = parts[Astro.params.part!];
 const looks = looksOf(props);
 const values = { ...standIns(props), ...sample };
 const { wrapped, words } = wrap(values, props);
+const said = {};
 const copy = wrap(values, props, ['text', 'rich']).wrapped;
 ---
 
@@ -25,7 +26,7 @@ const copy = wrap(values, props, ['text', 'rich']).wrapped;
     <body>
         {
             looks.map((look) => (
-                <Look {look} {words}>
+                <Look {look} {words} {name} {said}>
                     <Part slot="plain" {...values} {...look} />
                     <Part slot="wrapped" {...wrapped} {...look} />
                     <Part slot="copy" {...copy} {...look} />

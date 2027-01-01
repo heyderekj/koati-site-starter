@@ -65,6 +65,7 @@ Or in [Payload](https://payloadcms.com). Set `PAYLOAD_URL` to its address where 
 
 - Its sections are a `blocks` field called `sections` or `layout`. A block's `slug` names the part (`sideBySide`), and its fields are the part's properties.
 - **Add a checkbox called `hidden` to each block** so Koati can hide a section. Payload leaves out a field a block doesn't have.
+- For a section that's different on a tablet or a phone, add text fields called `onTablet` and `onMobile`, and `layoutOnTablet` and `layoutOnMobile` to a block with a `layout` (`variantOn…` or `compositionOn…` when it's called that). Koati offers it once a block has all of them.
 - A picture is an `upload` field. The part gets its address as `image` and its alt text as `imageAlt`.
 - Formatted text (`RichText`) is a `richText` field with Payload's Lexical editor.
 - A document a field points at, other than an upload, isn't given to the part: it can hold what isn't for the page.

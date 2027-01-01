@@ -6,6 +6,8 @@ export const GET = () =>
         JSON.stringify(
             {
                 version: 1,
+                // A section can have a layout of its own on a smaller screen, or be hidden there.
+                screens: true,
                 parts: Object.entries(parts).map(([part, { name, file, use, props, listed }]) => ({
                     part,
                     name,

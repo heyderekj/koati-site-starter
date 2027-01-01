@@ -2,6 +2,12 @@
 
 What changed in the starter, newest first. A site made from it brings these in through its own assistant (`AGENTS.md` § Updating from the starter). Each entry says what changed and where, so an assistant can tell which a site already has.
 
+## 2027-01-01 — A section of its own on a smaller screen
+
+- `packages/koati-astro/screens.mjs`, and the same file in `next/packages/koati-next`: a section can have another layout on tablets or phones (`layoutOnMobile: list`), or be hidden there (`onMobile: hidden`). It's drawn once for each way it is and CSS shows one. `koati-parts.json` says `screens: true`, so Koati offers it.
+- `packages/koati-astro/Look.astro` and koati-next: the build names a section that can't be drawn with stand-in copy, which used to go missing from Koati without a word.
+- To bring it in: copy both packages' files. Nothing on a page changes until somebody makes a section different on a screen. With Sanity, add string fields called `onTablet`, `onMobile`, `layoutOnTablet` and `layoutOnMobile` (`variantOn…` or `compositionOn…` where the choice is called that) to the sections' schemas, so its Studio knows them; Payload needs them on its blocks (`README.md`).
+
 ## 2026-12-31 — The brand check reads Tailwind
 
 - `scripts/brand-check.mjs`: on a site with Tailwind in its `package.json`, a class with a color or typeface the kit hasn't got fails like any other: `bg-gray-100`, `text-[#3b82f6]`, `font-['Inter']`. A palette name the site sets itself (`--color-gray-…`, or in `tailwind.config`) is left alone. Nothing changes on a site without Tailwind.

@@ -1,0 +1,9 @@
+---
+interface Props {
+    heading: string;
+    layout?: 'wide' | 'narrow';
+}
+const { heading, layout = 'wide', ...rest } = Astro.props;
+---
+
+<h2 class={layout} data-rest={Object.keys(rest).join()}>{heading}</h2>

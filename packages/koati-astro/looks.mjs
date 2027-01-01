@@ -8,7 +8,8 @@
 /** The most looks one section is drawn in. Past it, one choice is changed at a time. */
 const MOST = 48;
 
-const LAYOUT = /^(layout|variant|composition)$/i;
+/** The choice that is how a section is laid out. */
+export const LAYOUT = /^(layout|variant|composition)$/i;
 
 /** @param {import('./props.mjs').Prop[]} props */
 export function looksOf(props) {

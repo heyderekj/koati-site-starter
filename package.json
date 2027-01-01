@@ -19,7 +19,7 @@
         "koati-astro": "file:packages/koati-astro"
     },
     "devDependencies": {
-        "@nocodesupplyco/outboard": "^0.1.8",
+        "@nocodesupplyco/outboard": "0.1.8",
         "esbuild": "^0.28.2",
         "wrangler": "^4.42.0"
     }

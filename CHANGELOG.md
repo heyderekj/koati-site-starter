@@ -49,6 +49,15 @@ What changed in the starter, newest first. A site made from it brings these in t
 - Not yet: Koati's Content view doesn't list the copy in a file's `sections`; it reads them on the page.
 - To bring it in: copy `packages/koati-astro`, add `"koati-astro": "file:packages/koati-astro"` to `dependencies` and `koati()` to `integrations`, take the `sections` lines in `src/content.config.ts` and the page, and the brand check's change. Then make this site's own sections, or copy the ones it can use.
 
+## 2026-12-22 — Koati's look on the toolbar
+
+- `outboard/mods/themes/koati/`: a theme for Outboard's toolbar in Koati's look (Figtree, white panels, near-black buttons, a release's color as its dot only). The font is in the folder with its license.
+- `outboard/mods/index.tsx`: registers the theme and draws Koati's mark on the tab. The credit to Outboard and Corey Moen is in the code, not on the page.
+- `scripts/outboard-mods.test.mjs`: checks that both are in the build, and that Outboard still has every class and variable the look styles.
+- `package.json`: Outboard is pinned to an exact version, so it only changes when somebody updates it, and `npm test` says if the look needs a change.
+- `README.md` § Comment and edit on the page: the lines for `outboard/outboard.json` that turn it on, and where Outboard's name still shows.
+- To bring it in: copy `outboard/mods/`, keeping any mods of your own, then add `theme` and `ui.tabs` to `outboard/outboard.json` as the README shows.
+
 ## 2026-12-18 — Comments don't rebuild the site
 
 - `netlify.toml`: `ignore` skips a build when a commit only touches `outboard/`. Outboard online commits each comment to `main`, and without it every comment rebuilt the live site. This is the line Outboard's `doctor` gives from 0.1.9.

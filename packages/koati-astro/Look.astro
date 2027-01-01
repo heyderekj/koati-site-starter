@@ -2,8 +2,14 @@
 /** One look. A section that can't be drawn with stand-in copy is left out: it never stops the site's build. */
 import { draw } from './marks.mjs';
 
-const { look, words } = Astro.props;
-const drawn = await draw(Astro.slots, words).catch(() => null);
+const { look, words, name, said } = Astro.props;
+const drawn = await draw(Astro.slots, words).catch((problem) => {
+    // Once for a section, however many looks it has.
+    if (!said.failed) console.warn(`[koati-astro] ${name} can’t be drawn with stand-in copy, so Koati can’t show a new one: ${problem?.message ?? problem} Give it copy of its own with \`export const sample\`.`);
+    said.failed = true;
+
+    return null;
+});
 ---
 
 {drawn && <div data-koati-look={JSON.stringify(look)} set:html={drawn.html} />}

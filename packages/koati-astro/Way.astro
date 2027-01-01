@@ -1,0 +1,6 @@
+---
+/** A section for some screens, in an element that isn't there to the layout. One for all of them has none. */
+const { on } = Astro.props;
+---
+
+{on ? <div data-koati-on={on} style="display:contents"><slot /></div> : <slot />}

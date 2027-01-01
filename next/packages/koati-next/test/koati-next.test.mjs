@@ -66,6 +66,13 @@ test('hidden and unknown sections aren’t drawn, and a page can have none', asy
     assert.equal(await drawn(undefined), '<template data-koati-sections="index sections"></template>');
 });
 
+test('a section with a layout of its own on a screen is drawn once for each way it is', async () => {
+    const html = await drawn([{ part: 'story', key: 'a', heading: 'Hi', layoutOnMobile: 'wide', onTablet: 'hidden', onMobile: 'shown' }]);
+
+    assert.match(html, /<div data-koati-section="a story" data-koati-on="desktop" style="display:contents"><section class="narrow"><h2 data-koati-prop="heading">Hi<\/h2><ul><\/ul><\/section><\/div><div data-koati-section="a story" data-koati-on="mobile" style="display:contents"><section class="wide">/);
+    assert.match(html, /<style[^>]*>@media/);
+});
+
 test('a section that rewrites its copy is drawn as it is', async () => {
     assert.match(await drawn([{ part: 'shouts', key: 's', heading: 'Loud', body: 'Cut short' }]), /^<section data-koati-section="s shouts"><h2>LOUD<\/h2><p>Cut…<\/p><\/section>/);
     assert.match(says.join('\n'), /Shouts changes its copy before showing it/);

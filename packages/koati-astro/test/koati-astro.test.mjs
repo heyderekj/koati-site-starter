@@ -11,6 +11,7 @@ import { listed, partOf, propsOf } from '../props.mjs';
 import { drawable, toHtml } from '../rich.mjs';
 import { readPages as readPayload } from '../payload.mjs';
 import { plain, sanityPages } from '../sanity.mjs';
+import { ways } from '../screens.mjs';
 
 const PART = `
 interface Point { title: string; body?: string }
@@ -236,6 +237,26 @@ test('marks are on what holds the words, and on the copy of a section that reads
     assert.match(page, /data-koati-prop="items\.a%20b%2Ec\.title">Any letters/);
 });
 
+test('a section with a layout of its own on a screen, or hidden there, is drawn once for each way it is', () => {
+    const page = read('index.html');
+    const at = (key) => page.split(`<!--koati:section ${key} pair-->`)[1].split('<!--/koati:section-->')[0].trim();
+
+    assert.match(at('p1'), /^<div data-koati-on="desktop" style="display:contents">\s*<h2 class="wide" data-rest="slot" data-koati-prop="heading">Same on two<\/h2>\s*<\/div>\s*<div data-koati-on="mobile" style="display:contents">\s*<h2 class="narrow" data-rest="slot" data-koati-prop="heading">Same on two<\/h2>\s*<\/div>$/);
+    assert.match(at('p2'), /^<div data-koati-on="tablet mobile"[^>]*>\s*<h2[^>]*>Only small<\/h2>\s*<\/div>$/);
+    assert.match(at('p3'), /^<h2 class="wide" data-rest="slot"[^>]*>Says nothing new<\/h2>$/, 'The same everywhere, it’s drawn as any other is.');
+    assert.equal(page.match(/max-width:767\.98px/g).length, 1);
+});
+
+test('a screen takes what it doesn’t say from the next one up', () => {
+    const props = propsOf("interface Props { layout?: 'a' | 'b' | 'c'; tone?: 'x' | 'y'; onMobile?: string }");
+    const on = (section) => ways(section, props).map(({ on, values }) => [on, values.layout]);
+
+    assert.deepEqual(on({ layout: 'a', layoutOnTablet: 'b' }), [['desktop', 'a'], ['tablet mobile', 'b']]);
+    assert.deepEqual(on({ layout: 'a', layoutOnTablet: 'b', layoutOnMobile: 'a' }), [['desktop mobile', 'a'], ['tablet', 'b']]);
+    assert.deepEqual(on({ hidden: true }), []);
+    assert.deepEqual(ways({ onMobile: 'hidden', toneOnMobile: 'y' }, props), [{ on: null, values: { onMobile: 'hidden', toneOnMobile: 'y' } }], 'A property the section has itself is its own.');
+});
+
 test('a section is left exactly as it is when marking it would change it', () => {
     const page = read('index.html');
 
@@ -246,9 +267,9 @@ test('a section is left exactly as it is when marking it would change it', () =>
 
 test('each part is listed, and drawn in every look it has', () => {
     const { parts } = JSON.parse(read('.well-known/koati-parts.json'));
-    assert.deepEqual(parts.map((p) => p.part), ['linked', 'onlyReal', 'shouts', 'story']);
-    assert.deepEqual(parts[3].starts, { layout: 'narrow' });
-    assert.equal(parts[3].drawn, '/.well-known/koati-parts/story');
+    assert.deepEqual(parts.map((p) => p.part), ['linked', 'onlyReal', 'pair', 'shouts', 'story']);
+    assert.deepEqual(parts[4].starts, { layout: 'narrow' });
+    assert.equal(parts[4].drawn, '/.well-known/koati-parts/story');
 
     const drawn = read('.well-known/koati-parts/story/index.html');
     assert.deepEqual([...drawn.matchAll(/data-koati-look="([^"]+)"/g)].map((m) => JSON.parse(m[1].replaceAll('&quot;', '"'))), [{ layout: 'narrow' }, { layout: 'wide' }]);

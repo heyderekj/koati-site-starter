@@ -21,12 +21,26 @@ Every `.astro` file in the folder is a section. `RiderQuote.astro` is `riderQuot
 ## What it does
 
 - **Reads what each section takes** from its own `interface Props`, and lists it in `/.well-known/koati-parts.json`. A string is copy, a link or a picture by its name (`href`, `image`, `teamPhoto`); a union of strings is a choice; a boolean is a switch; `RichText` is formatted copy; an array of a shape is a list.
-- **Draws each section** in every look it has, up to 48, at `/.well-known/koati-parts/<part>`, when the site is built. The copy is a stand-in, or the section's own: `export const sample = { heading: '…' }`. A section that can't be drawn that way is left out, and never stops the build.
+- **Draws each section** in every look it has, up to 48, at `/.well-known/koati-parts/<part>`, when the site is built. The copy is a stand-in, or the section's own: `export const sample = { heading: '…' }`. A section that can't be drawn that way is left out and named in the build's log, and never stops the build.
 - **Says where things are on the page.** Comments around each section (`<!--koati:section marisol quote-->`) and `data-koati-prop="heading"` on the element that shows it. It finds the element by drawing the section twice, once with each value marked, and keeps the marks only when nothing else changed.
 
 A section that cuts, counts or rewrites its copy is left unmarked, and the build says so. Keys and ids are written the way an address would have them (`l%C3%B6sungen`).
 
 It adds no JavaScript to the site, and nothing on the live site answers to anything sent to it.
+
+## On a smaller screen
+
+A section can have another layout on a tablet or a phone, or not be there at all:
+
+```yaml
+- part: points
+  layout: cards
+  layoutOnMobile: list
+  onTablet: hidden
+  onMobile: shown
+```
+
+It works for a choice called `layout`, `variant` or `composition`. What a screen doesn't say, it takes from the next one up. Such a section is drawn once for each way it is, in a `<div style="display:contents">` with the screens it's for, and CSS shows one of them: tablets are below 992px and phones below 768px. Every other section is drawn once, with nothing around it. An `id` inside a section drawn twice is on the page twice, so put an anchor somewhere else.
 
 ## Formatted copy
 
